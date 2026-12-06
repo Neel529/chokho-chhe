@@ -44,10 +44,16 @@
 .ckc-jar[data-fit="contain"] .ckc-jar__poster { object-fit: contain; }
 .ckc-jar.is-ready .ckc-jar__poster { visibility: hidden; }
 
-/* The sway pivots from the top edge, like hanging on a thread. */
+/* The sway pivots from the top edge, like hanging on a thread.
+   --ckc-jar-shift (set on the root, e.g. 6%) nudges the jar sideways at the
+   start and eases to 0 as the user scrolls; the JS keeps it up to date. */
 .ckc-jar__canvas {
   transform-origin: 50% 0;
   will-change: transform;
+}
+.ckc-jar__poster,
+.ckc-jar__canvas {
+  transform: translate3d(var(--ckc-jar-shift, 0%), 0, 0);
 }
 
 /* Reduced motion: no pinning, no scroll length — a single still frame. */

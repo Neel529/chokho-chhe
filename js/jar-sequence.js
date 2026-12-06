@@ -58,6 +58,11 @@
     this.fit = d.fit === 'contain' ? 'contain' : 'cover';
     this.idleOn = d.idle !== 'false';
     this.glide = clamp(parseFloat(d.glide) || 9, 2, 30);
+    // Start offset: nudge the jar sideways at progress 0 (percent of stage width,
+    // + = right), easing back to centre by `shiftEnd` (0-1 of the scroll).
+    this.shiftStart = clamp(parseFloat(d.startShift) || 0, -30, 30);
+    this.shiftEnd = clamp(parseFloat(d.shiftEnd) || 0.25, 0.02, 1);
+    this.shiftNow = null;
     this.stillIndex = clamp((parseInt(d.still, 10) || 1) - 1, 0, this.N - 1);
     var base = d.base || '';
     if (base && base.charAt(base.length - 1) !== '/') base += '/';
@@ -324,6 +329,12 @@
     }
     this.draw();
     this.root.style.setProperty('--ckc-jar-p', p.toFixed(4));
+    var shift = this.shiftStart * (1 - smooth(0, this.shiftEnd, this.current / last));
+    var shiftStr = shift.toFixed(3) + '%';
+    if (shiftStr !== this.shiftNow) {
+      this.shiftNow = shiftStr;
+      this.root.style.setProperty('--ckc-jar-shift', shiftStr);
+    }
 
     // hanging sway: fades out as soon as the user starts scrolling
     var amp = (this.idleOn && !this.reduced) ? 1 - smooth(0, IDLE_FADE_END, this.current / last) : 0;
@@ -332,7 +343,7 @@
       var scale = clamp(this.stage.clientWidth / 390, 0.8, 1.6);
       var y = Math.sin(sec * 1.1) * 5 * scale * amp;
       var r = Math.sin(sec * 0.7 + 0.8) * 0.35 * amp;
-      this.canvas.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0) rotate(' + r.toFixed(3) + 'deg)';
+      this.canvas.style.transform = 'translate3d(var(--ckc-jar-shift,0%),' + y.toFixed(2) + 'px,0) rotate(' + r.toFixed(3) + 'deg)';
       this.swaying = true;
     } else if (this.swaying) {
       this.canvas.style.transform = '';
