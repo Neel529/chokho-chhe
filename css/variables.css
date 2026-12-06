@@ -63,6 +63,8 @@
   --color-parchment: #FCF5EB;   /* primary background — verified against real asset fill, see note above */
   --color-ink: #000000;         /* primary text */
   --color-clay: #814624;        /* primary accent / CTA — ONLY CTAs use this — PROVISIONAL, sampled */
+  --color-clay-press: #723E20;  /* CTA hover/press: Clay mixed 12% toward black (2026-10-07) — derived, not a brand colour */
+  --color-clay-base: #5A3119;   /* CTA keycap base under the pill: Clay at 70% brightness (2026-10-07) — derived, not a brand colour */
   --color-teal: #244242;        /* secondary accent — PROVISIONAL, sampled */
   --color-olive: #C4CB7E;       /* decorative / section ground only — PROVISIONAL, sampled */
   --color-rose: #FFCFE2;        /* decorative / section ground only — PROVISIONAL, sampled */
@@ -134,9 +136,11 @@
      Header sits ABOVE the menu overlay on purpose: the trigger button
      lives in the header, and it must stay clickable (to close the menu)
      even while the overlay is open and covering the rest of the screen. */
+  --z-fab: 90;      /* floating CTAs (Home kadhai circle + "Shop now" pill) — below the menu overlay, so it never floats over an open menu */
   --z-menu: 100;
   --z-header: 200;
   --z-cart: 250;
+  --z-made: 250;    /* "How it's made" drawer — same level as the cart; the two are never open together */
   --z-cursor: 300;
   --z-transition: 400;
   --z-entry: 500;

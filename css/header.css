@@ -419,7 +419,9 @@ html:not(.entry-skip) .site-header__wordmark {
   color: var(--color-ink);
   display: flex;
   flex-direction: column;
-  transform: translateX(100%);
+  /* Parked a little past the edge so its shadow doesn't leak onto the
+     page while closed (visible on the white jar hero, 2026-12-06). */
+  transform: translateX(calc(100% + 48px));
   transition: transform var(--dur-medium) var(--ease-standard);
   box-shadow: -12px 0 32px rgba(0, 0, 0, 0.18);
 }
@@ -504,14 +506,8 @@ html:not(.entry-skip) .site-header__wordmark {
   gap: var(--space-3);
 }
 .cart-drawer__subtotal { font-size: var(--fs-small); min-height: 1.2em; }
-/* NOT width:100% — the new pill button (base.css .btn, 2026-09-07)
-   needs its .btn__shadow and .btn__face to size off the same box (the
-   pill's own content), which breaks if something forces the outer .btn
-   wider than that (the old flat-fill button didn't care, this one
-   does — verified in Playwright: with width:100% here, .btn__shadow
-   filled the full drawer width via inset:0 while .btn__face still
-   hugged the label text, producing two mismatched pill sizes instead
-   of one pill with a slight offset). Centred instead, overriding the
-   drawer footer's flex stretch (align-items default). */
+/* NOT width:100%: the outer .btn would stretch while .btn__face still
+   hugs the label. Centred instead, overriding the drawer footer's flex
+   stretch (align-items default). */
 .cart-drawer__checkout { align-self: center; }
 .cart-drawer__status { font-size: var(--fs-small); color: var(--color-clay); min-height: 1.2em; }

@@ -1,0 +1,128 @@
+/* ============================================================
+   "HOW IT'S MADE" — floating pill, Home only (frozen 2026-10-07, Nilesh)
+   Handoff, not a morph: the kadhai circle in the hero CTA row
+   (#madeDock, css/home.css) is a normal in-flow element and scrolls away
+   with the hero. This separate fixed pill (#madeFab: kadhai icon +
+   "How it's made", the same size as the hero "Shop now" pill) fades in
+   at bottom right with a small upward slide once the hero has scrolled
+   away, and reverses on scrolling back. It never moves horizontally.
+   Parchment ring on this floating pill only. Hidden while any of the
+   footer is in view. Shop page has none.
+
+   Size comes from the hero pill, measured by js/float-ctas.js:
+   --made-w / --made-h on #madeFab.
+
+   Drawer: bottom sheet on phones, right-hand panel from 768px, in
+   Parchment. Same scrim/panel structure as the cart drawer (header.css).
+   Reduced motion: CSS transitions are already neutralised sitewide
+   (base.css); the script shows/hides instantly.
+   ============================================================ */
+
+/* ---- Floating pill ----
+   Visibility/opacity/vertical offset are owned by GSAP (autoAlpha + y). */
+.made-fab {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-fab);
+  visibility: hidden;
+  opacity: 0;
+}
+@media (min-width: 768px) {
+  .made-fab { right: var(--space-6); bottom: var(--space-5); }
+}
+.made-fab .btn__face {
+  width: var(--made-w, 160px);
+  height: var(--made-h, 42px);
+  padding: 0;
+  box-sizing: border-box;
+  border: 1.5px solid var(--color-parchment); /* ring: floating pill only */
+  overflow: hidden;
+  white-space: nowrap;
+  gap: 0.5em;
+}
+.made-fab .btn__face svg {
+  flex: none;
+  width: calc(var(--made-h, 42px) * 0.62);
+  height: calc(var(--made-h, 42px) * 0.62);
+  display: block;
+  overflow: visible;
+}
+
+.made-fab:focus-visible { outline: 2px solid var(--color-clay); outline-offset: 4px; }
+.made-fab.is-on-dark:focus-visible { outline-color: var(--color-parchment); }
+
+/* ---- Drawer shell ---- */
+.made-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-made);
+  pointer-events: none;
+}
+.made-drawer__scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-ink) 55%, transparent);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+.made-drawer__panel {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  max-height: 85vh;
+  max-height: 85svh;
+  background: var(--color-parchment);
+  color: var(--color-ink);
+  display: flex;
+  flex-direction: column;
+  /* Parked past the edge so the shadow doesn't leak while closed (2026-12-06). */
+  transform: translateY(calc(100% + 48px));
+  transition: transform var(--dur-medium) var(--ease-standard);
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.18);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (min-width: 768px) {
+  .made-drawer__panel {
+    left: auto; top: 0;
+    width: min(400px, 100vw);
+    max-height: none;
+    transform: translateX(calc(100% + 48px));
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.18);
+  }
+}
+.made-drawer.is-open { pointer-events: auto; }
+.made-drawer.is-open .made-drawer__scrim { opacity: 1; }
+.made-drawer.is-open .made-drawer__panel { transform: translate(0, 0); }
+
+.made-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 15%, transparent);
+}
+.made-drawer__header h2 { font-size: var(--fs-h2); }
+.made-drawer__close {
+  width: 32px; height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  line-height: 1;
+  flex: none;
+}
+.made-drawer__close:focus-visible { outline: 2px solid var(--color-clay); outline-offset: 2px; }
+.made-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+/* Own class rather than .is-placeholder--block: that class's text is
+   hidden on the public site (base.css), and this block must stay visible. */
+.made-drawer__placeholder {
+  display: block;
+  width: 100%;
+  min-height: 12rem;
+  padding: var(--space-3);
+}

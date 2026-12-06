@@ -1,0 +1,59 @@
+/* ============================================================
+   Copied verbatim from ckc_shopify_build/assets/ckc-jar-sequence.css
+   (2026-12-06). Markup lives in index.html (hero). Hero-specific overrides
+   (text on top, fade) are in css/home.css, not here.
+   CKC JAR — scroll-driven image sequence (sections/ckc-jar-sequence.liquid)
+   Wrapper height = one viewport (the pinned stage) + the scroll length.
+   Mobile/portrait uses --ckc-jar-scroll-m (default 250 → 2.5 viewports),
+   landscape uses --ckc-jar-scroll-d. svh keeps the stage from resizing
+   as the mobile browser's address bar slides away.
+   ============================================================ */
+
+.ckc-jar {
+  --ckc-jar-scroll: var(--ckc-jar-scroll-m, 250);
+  position: relative;
+  height: calc(100vh + var(--ckc-jar-scroll) * 1vh);
+  height: calc(100svh + var(--ckc-jar-scroll) * 1svh);
+  background: var(--ckc-jar-bg, #fff);
+}
+
+@media (orientation: landscape) {
+  .ckc-jar { --ckc-jar-scroll: var(--ckc-jar-scroll-d, 300); }
+}
+
+.ckc-jar__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--ckc-jar-bg, #fff);
+}
+
+/* Frame 1 as a plain <img>: paints as early as the browser can fetch it
+   and is the no-JS fallback. Hidden once the canvas has drawn. */
+.ckc-jar__poster,
+.ckc-jar__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ckc-jar__poster { object-fit: cover; }
+.ckc-jar[data-fit="contain"] .ckc-jar__poster { object-fit: contain; }
+.ckc-jar.is-ready .ckc-jar__poster { visibility: hidden; }
+
+/* The sway pivots from the top edge, like hanging on a thread. */
+.ckc-jar__canvas {
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+/* Reduced motion: no pinning, no scroll length — a single still frame. */
+@media (prefers-reduced-motion: reduce) {
+  .ckc-jar { height: 100vh; height: 100svh; }
+  .ckc-jar__stage { position: relative; }
+}
+.ckc-jar.is-still { height: 100vh; height: 100svh; }
+.ckc-jar.is-still .ckc-jar__stage { position: relative; }

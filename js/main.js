@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // codebase — dead code, worth removing in a future round.
   initDesireBeat();
   initHeroDesireTransition();
+  initHeroJarFade();
   initContactForm();
   initTrustFormulation();
   initTrustParallax();
@@ -268,6 +269,37 @@ function initHeroDesireTransition() {
   // creation and fire the same signal if the scroll position is already
   // past it.
   if (tl.scrollTrigger.progress >= 1) fireSettled();
+}
+
+/*
+  Hero copy fade over the jar sequence (2026-12-06, Nilesh).
+  The jar replaced the hero video, so initHeroVideo() and
+  initHeroDesireTransition() above now find no .hero__video and return
+  early (kept, not deleted, in case the video hero comes back).
+  The hero copy + CTA row sit on the jar's sticky stage at frame 1 and
+  fade out, scrubbed to scroll, across .hero__handoff's height (css/home.css,
+  30svh). autoAlpha also sets visibility:hidden at 0, so the faded buttons
+  can't be tapped. Reduced motion: nothing fades.
+*/
+function initHeroJarFade() {
+  const hero = document.querySelector('.hero--jar');
+  if (!hero) return;
+  const content = hero.querySelector('.hero__content');
+  const handoff = hero.querySelector('.hero__handoff');
+  if (!content || !handoff) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  gsap.fromTo(content, { autoAlpha: 1 }, {
+    autoAlpha: 0,
+    ease: 'power1.in',
+    scrollTrigger: {
+      trigger: hero,
+      start: 'top top',
+      end: () => '+=' + handoff.offsetHeight,
+      scrub: 0.4,
+      invalidateOnRefresh: true,
+    },
+  });
 }
 
 /*

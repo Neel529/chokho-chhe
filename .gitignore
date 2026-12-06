@@ -29,6 +29,7 @@ build-log.md
 cta-variants.html
 button-library.html
 CKC_hindi_to_english_load_transition.html
+icon-candidates.html
 
 # Video — never committed. Shared privately by Nilesh; see README "Video files".
 assets/video/
@@ -58,3 +59,7 @@ assets/svg/GeneralSans_Complete/Fonts/WEB/fonts/*
 !assets/svg/GeneralSans_Complete/Fonts/WEB/fonts/GeneralSans-Semibold.woff
 assets/svg/Elizeth/*
 !assets/svg/Elizeth/ElizethTrial-Medium.otf
+
+# Per-task report for Nilesh (see CLAUDE.md §13) — private
+claude-code-report.md
+press-proof.png

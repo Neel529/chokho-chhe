@@ -133,21 +133,30 @@ html:not(.is-local-dev) .desire__video-badge {
    ("No guesswork, nothing new" / "(That's the point)") are gone, not
    parked. */
 
-.hero__actions { display: flex; align-items: center; gap: var(--space-4); }
+/* Hero CTA row (Nilesh, 2026-10-07): the "How it's made" kadhai circle,
+   then the "Shop now" pill, on one axis with an 8px gap. The circle's
+   diameter equals the pill's height: js/float-ctas.js measures the pill
+   face and writes --cta-h here (42px is the fallback, the pill's height
+   at the sitewide sizes). On phones the pill takes the remaining width;
+   from 768px it hugs its label. When the row scrolls away, a floating
+   copy of the circle takes over (css/float-ctas.css). */
+.hero__actions { display: flex; align-items: center; gap: 8px; }
 
-/* CTA width (Nilesh, 2026-09-08): full-width on mobile (spans the
-   content column), contained/content-width on desktop. Both
-   .btn__shadow (already `inset: 0` against .hero__cta's own box) and
-   .btn__face need to agree on that box's width — this is exactly the
-   mismatch bug from the cart-drawer checkout button (build-log.md,
-   Session 21): if only one of the two stretches, the offset outline
-   and the filled face end up different sizes. Pill shape and press
-   effect themselves are untouched — this only changes how wide the
-   button's box is, not its shape or motion. */
-.hero__cta.btn { display: block; width: 100%; }
+.hero__made.btn { flex: none; }
+.hero__made .btn__face {
+  width: var(--cta-h, 42px);
+  height: var(--cta-h, 42px);
+  padding: 0;
+}
+.hero__made .btn__face svg { width: 62%; height: 62%; display: block; overflow: visible; }
+.hero__made:focus-visible { outline: 2px solid var(--color-parchment); outline-offset: 4px; }
+
+/* The outer .btn and its .btn__face must agree on width, or the pill
+   hugs its label inside a wider box. */
+.hero__cta.btn { flex: 1 1 auto; min-width: 0; }
 .hero__cta .btn__face { width: 100%; }
 @media (min-width: 768px) {
-  .hero__cta.btn { display: inline-block; width: auto; }
+  .hero__cta.btn { flex: none; }
   .hero__cta .btn__face { width: auto; }
 }
 
@@ -531,32 +540,16 @@ html:not(.is-local-dev) .desire__video-badge {
 
 .desire__actions { display: flex; }
 
-/* CTA — always active/full-presence from load (the previous round's
-   earned-reveal, opacity-0.55-until-3-shuffles mechanic is fully
-   removed, not disabled — "the CTA stays present and active at all
-   times," Nilesh). Uses .btn--on-dark's custom-property mechanism with
-   Variant F's values from button-library.html (Clay face / Parchment
-   text / Olive+Rose stripe) — see the index.html comment for why this
-   specific variant, not another. Originally picked for a light/parchment
-   ground; REWORKED 2026-09-23's dark-video ground actually gives Clay
-   MORE contrast to work with, not less — untouched, but worth Nilesh's
-   own live check now that the ground behind it has changed.
+/* CTA — always active/full-presence from load (the earlier
+   earned-reveal mechanic is fully removed). Uses the sitewide flat Clay
+   pill (base.css .btn, 2026-10-07), which replaced the striped Variant F
+   that sat here.
 
-   flex-shrink: 0 + white-space: nowrap carried over unchanged from the
-   previous round — still load-bearing for the same reason (a flex
-   item's default min-width:auto lets its label wrap under compression
-   once the row is narrower than the text; verified broken without this
-   fix, see build-log.md Session 32). */
-.desire__cta {
-  --btn-face-bg: var(--color-clay);
-  --btn-face-fg: var(--color-parchment);
-  --btn-stripe-1: var(--color-olive);
-  --btn-stripe-2: var(--color-rose);
-  --btn-stripe-band: 4px;
-  --btn-stripe-dur: 7s;
-  --btn-stripe-dir: 1;
-  flex-shrink: 0;
-}
+   flex-shrink: 0 + white-space: nowrap are load-bearing: a flex item's
+   default min-width:auto lets its label wrap under compression once the
+   row is narrower than the text (verified broken without this fix, see
+   build-log.md Session 32). */
+.desire__cta { flex-shrink: 0; }
 .desire__cta .btn__face { white-space: nowrap; }
 
 /* Homepage Section 3 ("Understanding/Proposition" — all `.understanding*`
@@ -599,3 +592,59 @@ html:not(.is-local-dev) .desire__video-badge {
 }
 .home-trust-handoff__link:hover, .home-trust-handoff__link:focus-visible { opacity: 0.7; }
 .home-trust-handoff__link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* ============================================================
+   HERO — JAR SEQUENCE VARIANT (2026-12-06, Nilesh)
+   The provisional hero video is replaced by the scroll-driven jar
+   (css/jar-sequence.css + js/jar-sequence.js, copied unchanged from the
+   Shopify theme). These rules only undo the old video-hero box and put
+   the existing copy + CTA row on top of the jar's sticky stage.
+
+   - .hero--jar must NOT clip (overflow:hidden on an ancestor breaks
+     position:sticky), so the old padding/flex/overflow are reset here and
+     the same padding moves onto .hero__content inside the stage.
+   - Text colour: the jar renders on a white ground, where the old
+     parchment-on-dark-video text would be invisible. Copy switches to Ink
+     here (the only visual change to the hero copy). The Clay pill and
+     kadhai circle are unchanged.
+   - Fade: .hero__content fades out over the height of .hero__handoff
+     (initHeroJarFade(), main.js). float-ctas.js watches .hero__handoff, so
+     the floating "How it's made" pill appears as the circle finishes
+     fading. Retune the distance here, one value.
+   ============================================================ */
+.hero.hero--jar {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+  color: var(--color-ink);
+}
+.hero--jar .hero__content {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 var(--space-4) var(--space-6);
+  will-change: opacity;
+}
+@media (min-width: 768px) {
+  .hero--jar .hero__content { padding: 0 var(--space-6) var(--space-7); }
+}
+.hero--jar .hero__made:focus-visible { outline-color: var(--color-ink); }
+
+.hero__handoff {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 30svh; /* fade distance: copy is gone after 30% of a screen of scroll */
+  pointer-events: none;
+  visibility: hidden;
+}
+/* Reduced motion: the jar is a single still screen and the copy doesn't
+   fade, so the pill takes over only once the whole hero has scrolled away
+   (the pre-jar behaviour). */
+@media (prefers-reduced-motion: reduce) {
+  .hero__handoff { height: 100%; }
+}

@@ -95,29 +95,25 @@ html:not(.is-local-dev) .is-placeholder--block:not(.shop__faq-answer)::after {
   -webkit-text-fill-color: currentColor;
 }
 
-/* Generic CTA button — complete redesign (Nilesh, 2026-09-07). The prior
-   hand-drawn border/underline/ink-wash system (Session 20) is REMOVED
-   entirely, not layered under this — none of it landed. Two elements:
-   - Resting: a fully-rounded pill (genuinely semicircular ends, not a
-     rounded rectangle), filled Clay, with a second Clay-outlined pill
-     of the same shape offset down-right behind it. That offset outline
-     is what reads as "raised off the surface" — a real second shape,
-     not a blur/drop-shadow.
-   - Press (hover on desktop, active on tap/click — same mechanism
-     reaches both): the filled face travels down-right into the offset
-     outline, closing the gap, reading as physically pressed. Quick
-     (0.12s) and snappy on purpose — anything slower reads as floaty,
-     which was explicitly ruled out.
-   Approved and untouched since. A third element — a hand-drawn circle
-   that drew itself around the label on scroll-into-view (Sessions 21-22)
-   — was removed outright 2026-09-07 per Nilesh ("it isn't working"), not
-   disabled or commented out: the markup, the .btn__label-wrap/
-   .btn__circle-svg/.btn__circle-pass CSS, and initCtaCircles() in
-   main.js are all gone, same as how the border/underline/wash system
-   was fully removed in Session 21 rather than layered under. No open
-   gaps.md entry existed for it (it was live, built code, never a
-   deferred item), so there was nothing to close there either. */
+/* Generic CTA button — flat Clay pill with a keycap base (Nilesh,
+   2026-10-07). Replaces the offset-outline pill (2026-09-07) and the
+   striped .btn--on-dark variant (2026-09-10) sitewide; both are removed,
+   not layered under. The saved striped variants live on, self-contained,
+   in button-library.html. One colour family everywhere: Clay face,
+   Parchment label, and a solid darker-Clay base showing under the face
+   like a keycap (a hard 0-blur offset, not a soft shadow).
+   - Rest: base shows --btn-base px below the face.
+   - Hover: the face darkens slightly.
+   - Press (:active, tap or click): the face moves down --btn-travel px
+     and the base shrinks to 1px, so the base's bottom edge stays put and
+     the key reads as pushed in. Quick on purpose — slower reads floaty.
+   - Reduced motion: only the shade changes; no movement, base unchanged.
+   Sizes are custom properties so the 44px circle can use a smaller
+   base (css/float-ctas.css). Colours are approximate, sampled from
+   artwork (see variables.css). */
 .btn {
+  --btn-base: 4px;
+  --btn-travel: 3px;   /* = base - 1px, so the base's bottom edge doesn't move */
   position: relative;
   display: inline-block;
   cursor: pointer;
@@ -128,15 +124,6 @@ html:not(.is-local-dev) .is-placeholder--block:not(.shop__faq-answer)::after {
 }
 .btn:disabled { cursor: not-allowed; opacity: 0.5; }
 
-.btn__shadow {
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  border: 2px solid var(--color-clay);
-  background: transparent;
-  transform: translate(6px, 6px);
-  pointer-events: none;
-}
 .btn__face {
   position: relative;
   display: inline-flex;
@@ -150,91 +137,26 @@ html:not(.is-local-dev) .is-placeholder--block:not(.shop__faq-answer)::after {
   text-transform: uppercase;
   padding: 0.85em 2.4em;
   border-radius: 999px;
-  transform: translate(0, 0);
-  transition: transform 0.12s cubic-bezier(0.3, 0, 0.4, 1);
+  box-shadow: 0 var(--btn-base) 0 var(--color-clay-base);
+  transform: translateY(0);
+  transition:
+    transform 0.1s cubic-bezier(0.3, 0, 0.4, 1),
+    box-shadow 0.1s cubic-bezier(0.3, 0, 0.4, 1),
+    background-color 0.15s ease-out;
 }
-.btn:not(:disabled):hover .btn__face,
+.btn:not(:disabled):hover .btn__face {
+  background: var(--color-clay-press);
+}
 .btn:not(:disabled):active .btn__face {
-  transform: translate(6px, 6px);
+  background: var(--color-clay-press);
+  transform: translateY(var(--btn-travel));
+  box-shadow: 0 1px 0 var(--color-clay-base);
 }
-
-/* ---- .btn--on-dark : striped CTA variant for dark / video sections ----
-   (Nilesh, 2026-09-10; stripe + weight reworked 2026-09-10 round 2.)
-
-   Rule, not a one-off: on dark / video grounds the CTA gets a light face
-   so it pops where the default Clay fill recedes; on light / parchment
-   pages (Shop, Trust, Contact) the CTA keeps the default Clay face above.
-   Pill shape + press mechanics (6px down-right travel, 0.12s) unchanged —
-   this swaps fill colours, bolds the label, and puts an animated diagonal
-   stripe INSIDE the offset layer only. On press the face travels over the
-   offset and covers the stripes — the press "swallows" the pattern.
-
-   All colour / timing is driven by the custom properties below so a
-   colourway can be swapped by overriding vars (see cta-variants.html,
-   the A–F comparison harness). Defaults here = the combination Nilesh
-   liked: Olive face, Clay bold text, Parchment+Clay stripes drifting
-   anticlockwise.
-
-   Pure CSS, no JS — ports straight to Liquid. The sitewide
-   prefers-reduced-motion rule (top of this file) freezes the drift;
-   static two-tone stripes remain, which is the correct fallback. */
-.btn--on-dark {
-  --btn-face-bg: var(--color-olive);
-  --btn-face-fg: var(--color-clay);
-  --btn-stripe-1: var(--color-parchment);
-  --btn-stripe-2: var(--color-clay);
-  --btn-stripe-band: 4px;      /* each stripe; period = 2x this */
-  --btn-stripe-dur: 7s;        /* time for one full seamless cycle */
-  --btn-stripe-dir: -1;        /*  1 = up-right drift,  -1 = down-left (anticlockwise) */
-  /* Seamless-loop travel: exactly 6 stripe periods projected onto the
-     45deg axis  ->  6 * (2 * band) / sqrt(2)  ==  band * 8.485281.
-     Any band width stays seamless because the travel is derived from it. */
-  --btn-stripe-x: calc(var(--btn-stripe-band) *  8.485281 * var(--btn-stripe-dir));
-  --btn-stripe-y: calc(var(--btn-stripe-band) * -8.485281 * var(--btn-stripe-dir));
-}
-.btn--on-dark .btn__face {
-  background: var(--btn-face-bg);
-  color: var(--btn-face-fg);
-  font-family: var(--font-heading);
-  font-weight: 600; /* Semibold — see variables.css @font-face note */
-}
-.btn--on-dark .btn__shadow {
-  border-color: var(--btn-stripe-2);
-  background: var(--btn-stripe-1); /* fallback under the stripe pseudo */
-  overflow: hidden;               /* clip the stripe pseudo to the pill */
-  /* overflow:hidden + border-radius alone can let a composited/animated
-     child leak past the ROUNDED ends on some GPUs (the "stripes escaping
-     the offset" bug). clip-path clips composited descendants reliably. */
-  clip-path: inset(0 round 999px);
-}
-.btn--on-dark .btn__shadow::before {
-  content: '';
-  position: absolute;
-  /* FIXED overhang, not a percentage. The pseudo must fully cover the
-     offset at EVERY point in the drift, in any direction. The keyframe
-     translate is up to band*8.485 per axis (~34px at band 4px, ~51px at
-     band 6px). The old `inset: -60%` gave 60% of the offset's ~40px
-     HEIGHT = ~24px of vertical headroom — less than the travel — so on
-     the up-drifting variants (B-F) the pattern slid off the visible
-     bottom sliver near the loop point and the solid fallback colour
-     flashed through. Variant A only looked seamless because it drifts
-     DOWN-left: its uncovered gap lands at the top edge, hidden behind the
-     face. 120px clears every case with margin to spare. */
-  inset: -120px;
-  background: repeating-linear-gradient(
-    45deg,
-    var(--btn-stripe-1) 0 var(--btn-stripe-band),
-    var(--btn-stripe-2) var(--btn-stripe-band) calc(var(--btn-stripe-band) * 2)
-  );
-  animation: ckc-btn-stripe-drift var(--btn-stripe-dur) linear infinite;
-  pointer-events: none;
-}
-/* Translating by an exact multiple of the stripe period projected onto the
-   45deg axis maps the pattern onto itself -> seamless loop with continuous
-   visible motion. --btn-stripe-x/y carry that vector (6 periods). */
-@keyframes ckc-btn-stripe-drift {
-  from { transform: translate(0, 0); }
-  to   { transform: translate(var(--btn-stripe-x), var(--btn-stripe-y)); }
+@media (prefers-reduced-motion: reduce) {
+  .btn:not(:disabled):active .btn__face {
+    transform: none;
+    box-shadow: 0 var(--btn-base) 0 var(--color-clay-base);
+  }
 }
 
 .btn--ghost {

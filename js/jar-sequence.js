@@ -1,0 +1,375 @@
+/*
+  Copied verbatim from ckc_shopify_build/assets/ckc-jar-sequence.js (2026-12-06).
+  Logic unchanged. Markup lives in index.html (hero); the shopify:section
+  listeners at the bottom are harmless outside Shopify.
+
+  CKC jar — scroll-driven image sequence (plain JS, no libraries).
+
+  A pre-rendered frame set is drawn on a <canvas> inside a sticky stage.
+  Scroll progress through the section maps to a frame index; the shown
+  frame eases toward that target every animation frame (exponential
+  lerp), so fast flicks still glide.
+
+  Frame URL = base + prefix + 4-digit number + "." + ext
+    e.g. <assets>/ckc-jar-m-f0001.webp (portrait set)
+         <assets>/ckc-jar-d-f0001.webp (landscape set, optional)
+
+  Behaviour (see sections/ckc-jar-sequence.liquid for the settings):
+  - Frame 1 is an <img> in the markup (so it paints as the entry curtain
+    lifts) and is drawn first. Then every other frame loads, then the gaps,
+    in the background (a few at a time, low priority). Nothing blocks.
+  - Until the user scrolls, the jar has a subtle hanging sway/bob.
+  - The loop sleeps when the section is off-screen or nothing is moving.
+  - prefers-reduced-motion: a single still frame, no loop, no sway.
+  - Set swap by orientation: portrait set vs landscape set. If no landscape
+    set is configured the portrait set is used everywhere.
+
+  Hooks for the later story video: the root gets class `is-complete` while
+  progress is at the last frame, and fires `ckc:jar-complete` /
+  `ckc:jar-reverse` events; `--ckc-jar-p` (0–1) is set on the root.
+*/
+(function () {
+  'use strict';
+
+  var REDUCED_MQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var PORTRAIT_MQ = window.matchMedia('(orientation: portrait)');
+  var MAX_DPR = 2;          // 2x is crisp; higher only costs memory/GPU
+  var CONCURRENCY = 5;      // background downloads in flight
+  var WARM_AHEAD = 6;       // frames pre-decoded ahead of travel
+  var IDLE_FADE_END = 0.03; // sway fades out over the first 3% of progress
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function smooth(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+  function pad(n, d) { var s = String(n); while (s.length < d) s = '0' + s; return s; }
+  function noop() {}
+  function onMQ(mq, fn) { if (mq.addEventListener) mq.addEventListener('change', fn); else mq.addListener(fn); }
+  function offMQ(mq, fn) { if (mq.removeEventListener) mq.removeEventListener('change', fn); else mq.removeListener(fn); }
+
+  function JarSequence(root) {
+    var self = this;
+    this.root = root;
+    this.stage = root.querySelector('.ckc-jar__stage');
+    this.canvas = root.querySelector('.ckc-jar__canvas');
+    this.ctx = this.canvas.getContext('2d');
+
+    var d = root.dataset;
+    this.N = Math.max(2, parseInt(d.frameCount, 10) || 240);
+    this.ext = d.ext || 'webp';
+    this.fit = d.fit === 'contain' ? 'contain' : 'cover';
+    this.idleOn = d.idle !== 'false';
+    this.glide = clamp(parseFloat(d.glide) || 9, 2, 30);
+    this.stillIndex = clamp((parseInt(d.still, 10) || 1) - 1, 0, this.N - 1);
+    var base = d.base || '';
+    if (base && base.charAt(base.length - 1) !== '/') base += '/';
+    this.sets = {
+      portrait: { base: base, prefix: d.portraitPrefix || '' },
+      landscape: { base: base, prefix: d.landscapePrefix || '' }
+    };
+    this.reduced = REDUCED_MQ.matches;
+    this.saveData = !!(navigator.connection && navigator.connection.saveData);
+
+    this.frames = [];
+    this.gen = 0;
+    this.setKey = '';
+    this.current = this.reduced ? this.stillIndex : 0;
+    this.lastImg = null;
+    this.lastIdx = -1;
+    this.dir = 1;
+    this.visible = true;
+    this.running = false;
+    this.raf = 0;
+    this.lastT = 0;
+    this.complete = false;
+    this.dpr = 1;
+
+    this.tick = this.tick.bind(this);
+    this.wake = this.wake.bind(this);
+    this.onResize = function () { self.resize(); self.wake(); };
+    this.onOrientation = function () { self.switchSet(false); };
+    this.onReduced = function () { self.destroy(); root.__ckcJar = new JarSequence(root); };
+    this.onVis = function () { if (!document.hidden) self.wake(); };
+
+    root.classList.toggle('is-still', this.reduced);
+    this.resize();
+    this.switchSet(true);
+
+    if (!this.reduced) {
+      window.addEventListener('scroll', this.wake, { passive: true });
+      document.addEventListener('visibilitychange', this.onVis);
+      if ('IntersectionObserver' in window) {
+        this.io = new IntersectionObserver(function (entries) {
+          self.visible = entries[entries.length - 1].isIntersecting;
+          if (self.visible) self.wake();
+        });
+        this.io.observe(root);
+      }
+    }
+    if ('ResizeObserver' in window) {
+      this.ro = new ResizeObserver(this.onResize);
+      this.ro.observe(this.stage);
+    } else {
+      window.addEventListener('resize', this.onResize);
+    }
+    onMQ(PORTRAIT_MQ, this.onOrientation);
+    onMQ(REDUCED_MQ, this.onReduced);
+    this.wake();
+  }
+
+  JarSequence.prototype.destroy = function () {
+    this.gen++; // cancels any loading in flight
+    cancelAnimationFrame(this.raf);
+    this.running = false;
+    window.removeEventListener('scroll', this.wake);
+    window.removeEventListener('resize', this.onResize);
+    document.removeEventListener('visibilitychange', this.onVis);
+    if (this.io) this.io.disconnect();
+    if (this.ro) this.ro.disconnect();
+    offMQ(PORTRAIT_MQ, this.onOrientation);
+    offMQ(REDUCED_MQ, this.onReduced);
+    this.frames = [];
+  };
+
+  /* ---------- frame sets & loading ---------- */
+
+  JarSequence.prototype.activeKey = function () {
+    if (PORTRAIT_MQ.matches || !this.sets.landscape.prefix) return 'portrait';
+    return 'landscape';
+  };
+
+  JarSequence.prototype.url = function (i) {
+    var s = this.sets[this.setKey];
+    return s.base + s.prefix + pad(i + 1, 4) + '.' + this.ext;
+  };
+
+  JarSequence.prototype.switchSet = function (initial) {
+    var key = this.activeKey();
+    if (!initial && key === this.setKey) return;
+    this.setKey = key;
+    this.gen++;
+    var gen = this.gen, self = this;
+    this.frames = new Array(this.N);
+    this.tries = {};
+    var first = this.reduced ? this.stillIndex : Math.round(this.current);
+    // Anything already on the canvas stays put until a new-set frame is ready.
+    this.load(first, 'high').then(function () {
+      if (gen !== self.gen) return;
+      self.lastImg = null;
+      self.draw();
+      if (self.reduced) return; // still mode: one frame is all we need
+      self.whenIdle(function () {
+        if (gen !== self.gen) return;
+        self.queue = self.order(first);
+        self.qpos = 0;
+        self.inflight = 0;
+        self.pump(gen);
+      });
+    });
+  };
+
+  // Every other frame first (nearest the start/current first), then the gaps.
+  JarSequence.prototype.order = function (first) {
+    var N = this.N, a = [], b = [], i;
+    for (i = 0; i < N; i++) {
+      if (i === first) continue;
+      ((i % 2) === (first % 2) ? a : b).push(i);
+    }
+    var byDist = function (x, y) { return Math.abs(x - first) - Math.abs(y - first); };
+    a.sort(byDist);
+    if (this.saveData) return a; // data-saver: skip the gap-filling pass
+    b.sort(byDist);
+    return a.concat(b);
+  };
+
+  JarSequence.prototype.whenIdle = function (fn) {
+    var run = function () {
+      if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 1500 });
+      else setTimeout(fn, 200);
+    };
+    if (document.readyState === 'complete') run();
+    else window.addEventListener('load', run, { once: true });
+  };
+
+  JarSequence.prototype.load = function (i, priority) {
+    var self = this, gen = this.gen;
+    return new Promise(function (resolve) {
+      if (self.frames[i]) return resolve(self.frames[i]);
+      var img = new Image();
+      img.decoding = 'async';
+      if ('fetchPriority' in img) img.fetchPriority = priority;
+      img.onload = function () {
+        if (gen === self.gen) self.frames[i] = img;
+        resolve(img);
+      };
+      img.onerror = function () {
+        // one retry, then give up on this frame (the nearest loaded one is shown)
+        if (gen !== self.gen || self.tries[i]) return resolve(null);
+        self.tries[i] = 1;
+        setTimeout(function () {
+          if (gen !== self.gen) return resolve(null);
+          self.load(i, priority).then(resolve);
+        }, 800);
+      };
+      img.src = self.url(i);
+    });
+  };
+
+  JarSequence.prototype.pump = function (gen) {
+    var self = this;
+    while (gen === this.gen && this.inflight < CONCURRENCY && this.qpos < this.queue.length) {
+      var i = this.queue[this.qpos++];
+      if (this.frames[i]) continue;
+      this.inflight++;
+      this.load(i, 'low').then(function () {
+        if (gen !== self.gen) return;
+        self.inflight--;
+        self.pump(gen);
+        self.wake(); // a better frame may now be available for the current position
+      });
+    }
+  };
+
+  JarSequence.prototype.pick = function (idx) {
+    var f = this.frames, N = this.N;
+    if (f[idx]) return f[idx];
+    for (var d = 1; d < N; d++) {
+      var a = idx - d, b = idx + d;
+      var first = this.dir >= 0 ? a : b, second = this.dir >= 0 ? b : a;
+      if (first >= 0 && first < N && f[first]) return f[first];
+      if (second >= 0 && second < N && f[second]) return f[second];
+    }
+    return null;
+  };
+
+  /* ---------- drawing ---------- */
+
+  JarSequence.prototype.resize = function () {
+    var dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    var w = Math.max(1, Math.round(this.stage.clientWidth * dpr));
+    var h = Math.max(1, Math.round(this.stage.clientHeight * dpr));
+    if (w === this.canvas.width && h === this.canvas.height && dpr === this.dpr) return;
+    this.dpr = dpr;
+    this.canvas.width = w;   // resizing clears the canvas
+    this.canvas.height = h;
+    this.lastImg = null;
+    this.draw();
+  };
+
+  JarSequence.prototype.draw = function () {
+    var idx = clamp(Math.round(this.current), 0, this.N - 1);
+    var img = this.pick(idx);
+    if (!img || !img.naturalWidth) return;
+    if (img === this.lastImg) return;
+    var cw = this.canvas.width, ch = this.canvas.height;
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    var s = this.fit === 'cover' ? Math.max(cw / iw, ch / ih) : Math.min(cw / iw, ch / ih);
+    var dw = Math.round(iw * s), dh = Math.round(ih * s);
+    var ctx = this.ctx;
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, Math.round((cw - dw) / 2), Math.round((ch - dh) / 2), dw, dh);
+    this.lastImg = img;
+    this.lastIdx = idx;
+    this.root.dataset.frame = idx + 1;
+    if (!this.root.classList.contains('is-ready')) this.root.classList.add('is-ready');
+    this.warm(idx);
+  };
+
+  // Ask the browser to decode the frames we're about to need, so drawing
+  // them mid-scroll doesn't stall on a big WebP decode.
+  JarSequence.prototype.warm = function (idx) {
+    var now = performance.now();
+    for (var k = 1; k <= WARM_AHEAD; k++) {
+      var img = this.frames[idx + this.dir * k];
+      if (img && img.decode && (!img.__w || now - img.__w > 3000)) {
+        img.__w = now;
+        img.decode().catch(noop);
+      }
+    }
+  };
+
+  /* ---------- loop ---------- */
+
+  JarSequence.prototype.progress = function () {
+    var rect = this.root.getBoundingClientRect();
+    var total = rect.height - this.stage.offsetHeight;
+    return total > 1 ? clamp(-rect.top / total, 0, 1) : 0;
+  };
+
+  JarSequence.prototype.wake = function () {
+    if (this.running || !this.visible || document.hidden) return;
+    this.running = true;
+    this.lastT = 0;
+    this.raf = requestAnimationFrame(this.tick);
+  };
+
+  JarSequence.prototype.tick = function (t) {
+    this.raf = 0;
+    if (!this.visible || document.hidden) { this.running = false; return; }
+    var dt = this.lastT ? Math.min((t - this.lastT) / 1000, 0.1) : 1 / 60;
+    this.lastT = t;
+
+    var last = this.N - 1;
+    var p, target;
+    if (this.reduced) { p = 0; target = this.stillIndex; }
+    else { p = this.progress(); target = p * last; }
+
+    var diff = target - this.current;
+    if (Math.abs(diff) < 0.005) {
+      this.current = target;
+      diff = 0;
+    } else {
+      this.dir = diff > 0 ? 1 : -1;
+      this.current += diff * (1 - Math.exp(-dt * this.glide)); // frame-rate independent ease
+    }
+    this.draw();
+    this.root.style.setProperty('--ckc-jar-p', p.toFixed(4));
+
+    // hanging sway: fades out as soon as the user starts scrolling
+    var amp = (this.idleOn && !this.reduced) ? 1 - smooth(0, IDLE_FADE_END, this.current / last) : 0;
+    if (amp > 0.001) {
+      var sec = t / 1000;
+      var scale = clamp(this.stage.clientWidth / 390, 0.8, 1.6);
+      var y = Math.sin(sec * 1.1) * 5 * scale * amp;
+      var r = Math.sin(sec * 0.7 + 0.8) * 0.35 * amp;
+      this.canvas.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0) rotate(' + r.toFixed(3) + 'deg)';
+      this.swaying = true;
+    } else if (this.swaying) {
+      this.canvas.style.transform = '';
+      this.swaying = false;
+    }
+
+    var done = !this.reduced && p >= 0.999 && Math.abs(target - this.current) < 0.5;
+    if (done !== this.complete) {
+      this.complete = done;
+      this.root.classList.toggle('is-complete', done);
+      this.root.dispatchEvent(new CustomEvent(done ? 'ckc:jar-complete' : 'ckc:jar-reverse', { bubbles: true }));
+    }
+
+    if (diff !== 0 || amp > 0.001) {
+      this.raf = requestAnimationFrame(this.tick);
+    } else {
+      this.running = false; // nothing moving: sleep until scroll/resize/new frame wakes us
+    }
+  };
+
+  /* ---------- boot (also works inside the Shopify theme editor) ---------- */
+
+  function init(scope) {
+    var roots = (scope || document).querySelectorAll('[data-ckc-jar]');
+    for (var i = 0; i < roots.length; i++) {
+      if (!roots[i].__ckcJar) roots[i].__ckcJar = new JarSequence(roots[i]);
+    }
+  }
+  function teardown(scope) {
+    var roots = (scope || document).querySelectorAll('[data-ckc-jar]');
+    for (var i = 0; i < roots.length; i++) {
+      if (roots[i].__ckcJar) { roots[i].__ckcJar.destroy(); roots[i].__ckcJar = null; }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); });
+  else init();
+  document.addEventListener('shopify:section:load', function (e) { init(e.target); });
+  document.addEventListener('shopify:section:unload', function (e) { teardown(e.target); });
+})();

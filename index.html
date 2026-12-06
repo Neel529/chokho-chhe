@@ -19,13 +19,16 @@
 })();
 </script>
 
+<link rel="preload" as="image" href="assets/jar/ckc-jar-m-f0001.webp" fetchpriority="high">
 <link rel="stylesheet" href="css/variables.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/entry.css">
 <link rel="stylesheet" href="css/transition.css">
 <link rel="stylesheet" href="css/header.css">
 <link rel="stylesheet" href="css/footer.css">
+<link rel="stylesheet" href="css/jar-sequence.css">
 <link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/float-ctas.css">
 </head>
 <body>
 
@@ -169,10 +172,48 @@
     <div class="cart-drawer__footer">
       <p class="cart-drawer__subtotal" id="cartSubtotal"></p>
       <button type="button" class="btn cart-drawer__checkout" id="cartCheckout" disabled>
-        <span class="btn__shadow" aria-hidden="true"></span>
         <span class="btn__face">Checkout</span>
       </button>
       <p class="cart-drawer__status" id="cartStatus" role="status"></p>
+    </div>
+  </div>
+</aside>
+
+<!-- ============================================================
+     "HOW IT'S MADE" — floating pill (frozen 2026-10-07, Nilesh).
+     The kadhai circle lives in the hero CTA row (#madeDock, below) and
+     scrolls away with the hero. Once the hero has gone, this separate
+     fixed pill fades in at bottom right with a small upward slide;
+     scrolling back reverses it. Both open the drawer below, which holds
+     a placeholder block only. Behaviour: js/float-ctas.js. Styles:
+     css/float-ctas.css. Icon: candidate A from icon-candidates.html.
+     ============================================================ -->
+<button type="button" class="btn made-fab" id="madeFab" aria-label="How it’s made" aria-haspopup="dialog" aria-controls="madeDrawer" aria-expanded="false">
+  <span class="btn__face">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3.3 12.5 C7.9 12.15 15.6 12.2 20.7 12.35"/>
+        <path d="M3.6 12.65 C4.2 16.9 7.7 19.6 12.1 19.55 C16.6 19.5 19.9 16.8 20.45 12.5"/>
+        <path d="M3.35 12.5 C2.0 12.45 1.55 11.25 2.5 10.85"/>
+        <path d="M20.65 12.35 C22.0 12.3 22.45 11.05 21.5 10.75"/>
+        <path d="M13.35 14.3 C15.0 11.3 16.8 8.1 18.75 4.95"/>
+        <path d="M18.75 4.95 C19.05 4.35 19.75 4.25 20.05 4.7"/>
+        <path d="M9.3 10.0 C8.1 9.0 8.4 7.65 9.3 6.95 C10.2 6.25 10.3 4.95 9.4 3.95" stroke-width="1.6"/>
+      </g>
+    </svg>
+    <span class="made-fab__label" aria-hidden="true">How it’s made</span>
+  </span>
+</button>
+
+<aside class="made-drawer" id="madeDrawer" aria-hidden="true" inert>
+  <div class="made-drawer__scrim" id="madeScrim"></div>
+  <div class="made-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="madeTitle">
+    <div class="made-drawer__header">
+      <h2 id="madeTitle">How it’s made</h2>
+      <button type="button" class="made-drawer__close" id="madeClose" aria-label="Close">×</button>
+    </div>
+    <div class="made-drawer__body">
+      <p class="is-placeholder made-drawer__placeholder">Process video goes here</p>
     </div>
   </div>
 </aside>
@@ -181,69 +222,81 @@
   <!-- ============================================================
        HERO — spec section 3
        ============================================================ -->
-  <section class="hero" data-header-theme="dark">
-    <div class="hero__media">
-      <!--
-        PROVISIONAL FOOTAGE, NOT FINAL — 2026-10-06. Real manufacturing
-        footage from Nilesh, swapped in to see it in action, but the source
-        is low quality and this is NOT the final hero cut (the spec's
-        10–12s manufacturing/BTS video — see gaps.md).
-        Trimmed 2026-10-06 to 0.7s -> 9.467s of the original (8.77s, both
-        ends on existing shot cuts). Two web copies, both encoded with
-        ffmpeg directly from the untouched original
-        assets/video/Video Project 11.mp4 (1920x1080, 25.6s, ~61 MB) — not
-        from the earlier copies — no audio, faststart:
-          >900px wide: hero_provisional_1080_trim.mp4 (1920x1080, ~10 Mbps, ~10.9 MB)
-          otherwise:   hero_provisional_720_trim.mp4  (1280x720,  ~4 Mbps,  ~4.3 MB)
-        The untrimmed hero_provisional_1080.mp4 / _720.mp4 stay on disk,
-        unused, for comparison.
-        Picked by <source media> (2026-10-06), so it's checked once at page
-        load; resizing across 900px afterwards doesn't swap files. Same
-        footage and crop both sides — only resolution differs. Replaces the
-        earlier mock_video.mp4 placeholder.
-        Playback (muted/autoplay handling, in-view pause/resume, reduced-
-        motion) is driven by initHeroVideo() in main.js — unchanged by this
-        swap. See that function's comment.
-      -->
-      <video class="hero__video" muted loop playsinline aria-hidden="true">
-        <source src="assets/video/hero_provisional_1080_trim.mp4" media="(min-width: 901px)" type="video/mp4">
-        <source src="assets/video/hero_provisional_720_trim.mp4" type="video/mp4">
-      </video>
-      <!-- Hero -> Desire dissolve, 2026-09-13 — see the big comment in
-           css/home.css and initHeroDesireTransition() (main.js) for the
-           full mechanic. Sits above the video + its readability scrim,
-           below .hero__content, so the copy/CTA below scroll off
-           untouched while only the footage dissolves under them. Colour
-           target is --dissolve-field-color (variables.css) — Parchment,
-           decided 2026-09-15 (Nilesh: "parchment wins"); the Deep Teal
-           alternative and its live A/B toggle were removed outright that
-           same day, not left disabled — see build-log.md Session 42. -->
-      <div class="hero__dissolve" aria-hidden="true"></div>
-      <p class="hero__media-label is-placeholder is-placeholder--block">
-        Provisional footage — not final. Final 10–12s manufacturing / BTS
-        hero cut not yet made (see gaps.md). Shown only if the clip can't
-        play (reduced motion / autoplay blocked).
-      </p>
-    </div>
-    <div class="hero__content">
-      <!-- Finalized section-one copy (Nilesh, 2026-09-08), replacing the
-           prior "three facts + rebuttal" version outright, not layering
-           on top of it. Bottom-weighted, left-aligned, static — no
-           [data-reveal], no scroll-triggered entrance — the hero already
-           has video motion and the entry animation immediately precedes
-           it; a text reveal here would read as a second load-in after
-           the curtain lifts. -->
-      <div class="hero__hindi">
-        <p class="hero__devanagari" lang="hi">असली है इसलिए आसान है।</p>
-        <p class="hero__translit">(real things are simple)</p>
+  <!-- JAR SEQUENCE AS HERO (2026-12-06, Nilesh). Replaces the provisional
+       hero video. Markup mirrors ckc_shopify_build/sections/ckc-jar-sequence.liquid
+       (logic: js/jar-sequence.js, unchanged copy of the theme's file). Frame 1
+       is a plain <img> so it is already painted as the entry curtain lifts.
+       The hero copy + CTA row sit INSIDE the sticky stage, on top of the jar,
+       and fade out over the first part of the scroll (initHeroJarFade(),
+       main.js). .hero__handoff marks that fade distance: float-ctas.js
+       watches it, so the floating "How it's made" pill takes over exactly as
+       the kadhai circle finishes fading. The video files stay on disk,
+       unused, and are never committed. -->
+  <section class="hero hero--jar" data-header-theme="light">
+    <div
+      class="ckc-jar"
+      role="img"
+      aria-label="ChoKho Chhe Amlaprash jar turning to reveal its label"
+      data-ckc-jar
+      data-frame-count="240"
+      data-ext="webp"
+      data-base="assets/jar/"
+      data-portrait-prefix="ckc-jar-m-f"
+      data-landscape-prefix=""
+      data-fit="cover"
+      data-still="1"
+      data-idle="true"
+      data-glide="9"
+      style="--ckc-jar-scroll-m: 250; --ckc-jar-scroll-d: 300; --ckc-jar-bg: #ffffff;"
+    >
+      <div class="ckc-jar__stage">
+        <img
+          class="ckc-jar__poster"
+          src="assets/jar/ckc-jar-m-f0001.webp"
+          alt=""
+          width="1080"
+          height="1920"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        >
+        <canvas class="ckc-jar__canvas" aria-hidden="true"></canvas>
+        <div class="hero__content">
+          <!-- Finalized section-one copy (Nilesh, 2026-09-08), replacing the
+               prior "three facts + rebuttal" version outright, not layering
+               on top of it. Bottom-weighted, left-aligned, static — no
+               [data-reveal], no scroll-triggered entrance — the hero already
+               has the jar's motion and the entry animation immediately precedes
+               it; a text reveal here would read as a second load-in after
+               the curtain lifts. -->
+          <div class="hero__hindi">
+            <p class="hero__devanagari" lang="hi">असली है इसलिए आसान है।</p>
+            <p class="hero__translit">(real things are simple)</p>
+          </div>
+          <div class="hero__actions">
+            <button type="button" class="btn hero__made" id="madeDock" aria-label="How it’s made" aria-haspopup="dialog" aria-controls="madeDrawer" aria-expanded="false">
+              <span class="btn__face">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3.3 12.5 C7.9 12.15 15.6 12.2 20.7 12.35"/>
+                    <path d="M3.6 12.65 C4.2 16.9 7.7 19.6 12.1 19.55 C16.6 19.5 19.9 16.8 20.45 12.5"/>
+                    <path d="M3.35 12.5 C2.0 12.45 1.55 11.25 2.5 10.85"/>
+                    <path d="M20.65 12.35 C22.0 12.3 22.45 11.05 21.5 10.75"/>
+                    <path d="M13.35 14.3 C15.0 11.3 16.8 8.1 18.75 4.95"/>
+                    <path d="M18.75 4.95 C19.05 4.35 19.75 4.25 20.05 4.7"/>
+                    <path d="M9.3 10.0 C8.1 9.0 8.4 7.65 9.3 6.95 C10.2 6.25 10.3 4.95 9.4 3.95" stroke-width="1.6"/>
+                  </g>
+                </svg>
+              </span>
+            </button>
+            <a href="shop.html" class="btn hero__cta">
+              <span class="btn__face">Shop now</span>
+            </a>
+          </div>
+        </div>
       </div>
-      <div class="hero__actions">
-        <a href="shop.html" class="btn btn--on-dark hero__cta">
-          <span class="btn__shadow" aria-hidden="true"></span>
-          <span class="btn__face">Get Yours</span>
-        </a>
-      </div>
     </div>
+    <div class="hero__handoff" data-made-handoff aria-hidden="true"></div>
   </section>
 
   <!-- ============================================================
@@ -275,18 +328,12 @@
        that was always a firing-ORDER concept, unrelated to the removed
        naming feature, despite the similar "anchor" name.
 
-       CTA label is "Get your jar" — STILL A PLACEHOLDER (Nilesh, round
-       4), marked via .is-placeholder same as before; only the wording
-       changed from the generic "CTA copy — placeholder" tag.
+       CTA label is "Shop now" — final (Nilesh, 2026-10-07: every
+       in-page CTA that leads to Shop reads "Shop now").
 
-       CTA uses Variant F from button-library.html (Clay face / Parchment
-       text / Olive+Rose stripe) — the one variant of the six that keeps
-       Clay as the actual button face. CLAUDE.md's brand table is
-       explicit that Olive/Rose Dust/Mulberry are never a CTA colour;
-       that rule is already stretched once for the hero (dark ground
-       only, "Clay recedes on dark video" — base.css). Not stretching it
-       again here on light/parchment ground. Always active from load, no
-       earned-reveal mechanic.
+       CTA uses the sitewide flat Clay pill (base.css .btn, 2026-10-07),
+       which replaced the striped Variant F here. Always active from load,
+       no earned-reveal mechanic.
 
        #desireLineWrap's height is now FIXED (css/home.css) — the CTA no
        longer moves between shuffles; see that file's comment for why
@@ -417,9 +464,8 @@
         </div>
       </div>
       <div class="desire__actions">
-        <a href="shop.html" class="btn btn--on-dark desire__cta" id="desireCta">
-          <span class="btn__shadow" aria-hidden="true"></span>
-          <span class="btn__face"><span class="is-placeholder">Get your jar</span></span>
+        <a href="shop.html" class="btn desire__cta" id="desireCta">
+          <span class="btn__face">Shop now</span>
         </a>
       </div>
     </div>
@@ -491,5 +537,7 @@
 <script src="js/cursor.js"></script>
 <script src="js/page-transition.js"></script>
 <script src="js/main.js"></script>
+<script src="js/float-ctas.js"></script>
+<script src="js/jar-sequence.js" defer></script>
 </body>
 </html>
