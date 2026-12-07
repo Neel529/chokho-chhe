@@ -63,6 +63,9 @@
     this.shiftStart = clamp(parseFloat(d.startShift) || 0, -30, 30);
     this.shiftEnd = clamp(parseFloat(d.shiftEnd) || 0.25, 0.02, 1);
     this.shiftNow = null;
+    // Extra pinned scroll (in viewport heights) AFTER the last frame, so the story
+    // video can play while the stage stays on screen.
+    this.tail = Math.max(0, parseFloat(d.tail) || 0);
     this.stillIndex = clamp((parseInt(d.still, 10) || 1) - 1, 0, this.N - 1);
     var base = d.base || '';
     if (base && base.charAt(base.length - 1) !== '/') base += '/';
@@ -297,7 +300,7 @@
 
   JarSequence.prototype.progress = function () {
     var rect = this.root.getBoundingClientRect();
-    var total = rect.height - this.stage.offsetHeight;
+    var total = rect.height - this.stage.offsetHeight * (1 + this.tail / 100);
     return total > 1 ? clamp(-rect.top / total, 0, 1) : 0;
   };
 
@@ -350,7 +353,8 @@
       this.swaying = false;
     }
 
-    var done = !this.reduced && p >= 0.999 && Math.abs(target - this.current) < 0.5;
+    // hysteresis: reaching the end needs the last frame; leaving needs a real scroll back
+    var done = !this.reduced && (this.complete ? p >= 0.96 : (p >= 0.999 && Math.abs(target - this.current) < 0.5));
     if (done !== this.complete) {
       this.complete = done;
       this.root.classList.toggle('is-complete', done);
