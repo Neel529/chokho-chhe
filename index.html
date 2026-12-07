@@ -242,7 +242,7 @@
       role="img"
       aria-label="ChoKho Chhe Amlaprash jar turning to reveal its label"
       data-ckc-jar
-      data-frame-count="479"
+      data-frame-count="240"
       data-ext="webp"
       data-base="assets/jar/"
       data-portrait-prefix="ckc-jar-m-f"
@@ -252,8 +252,9 @@
       data-idle="true"
       data-glide="9"
       data-start-shift="6"
-      data-shift-end="0.125"
-      style="--ckc-jar-scroll-m: 500; --ckc-jar-scroll-d: 500; --ckc-jar-bg: #ffffff; --ckc-jar-shift: 6%;"
+      data-shift-end="0.25"
+      data-tail="120"
+      style="--ckc-jar-scroll-m: 250; --ckc-jar-scroll-d: 300; --ckc-jar-tail: 120; --ckc-jar-bg: #ffffff; --ckc-jar-shift: 6%;"
     >
       <div class="ckc-jar__stage">
         <img
@@ -267,6 +268,13 @@
           decoding="async"
         >
         <canvas class="ckc-jar__canvas" aria-hidden="true"></canvas>
+        <!-- Story video: its first frame is the jar's last frame. Fades in over the
+             canvas when the jar finishes (js/story-video.js). Muted + playsinline so it
+             may autoplay on phones. Not preloaded until the jar is mostly done. -->
+        <video class="ckc-jar__story" muted playsinline preload="none" poster="assets/jar/ckc-jar-m-f0240.webp" aria-label="The ChoKho Chhe story: from Bikaner in 1986 to Jaipur today">
+          <source src="assets/story/ckc-story.mp4" type="video/mp4">
+        </video>
+        <button type="button" class="ckc-jar__story-toggle" aria-label="Pause or play the story video"></button>
         <div class="hero__content">
           <!-- Finalized section-one copy (Nilesh, 2026-09-08), replacing the
                prior "three facts + rebuttal" version outright, not layering
@@ -545,5 +553,6 @@
 <script src="js/main.js"></script>
 <script src="js/float-ctas.js"></script>
 <script src="js/jar-sequence.js" defer></script>
+<script src="js/story-video.js" defer></script>
 </body>
 </html>
