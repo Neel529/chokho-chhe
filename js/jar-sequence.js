@@ -56,6 +56,11 @@
     this.N = Math.max(2, parseInt(d.frameCount, 10) || 240);
     this.ext = d.ext || 'webp';
     this.fit = d.fit === 'contain' ? 'contain' : 'cover';
+    // From this frame on (0-based), ease from 'cover' to 'contain' over `storyRamp` frames,
+    // so the story's full 9:16 picture is never cropped by the phone's screen or header.
+    this.storyFrom = parseInt(d.storyFitFrom, 10) || 0;
+    this.storyRamp = Math.max(1, parseInt(d.storyFitRamp, 10) || 24);
+    this.storyPad = parseFloat(d.storyFitPad) || 0; // extra top space in CSS px (header)
     this.idleOn = d.idle !== 'false';
     this.glide = clamp(parseFloat(d.glide) || 9, 2, 30);
     // Start offset: nudge the jar sideways at progress 0 (percent of stage width,
@@ -293,13 +298,33 @@
     if (img === this.lastImg) return;
     var cw = this.canvas.width, ch = this.canvas.height;
     var iw = img.naturalWidth, ih = img.naturalHeight;
-    var s = this.fit === 'cover' ? Math.max(cw / iw, ch / ih) : Math.min(cw / iw, ch / ih);
+    var sCover = Math.max(cw / iw, ch / ih), sFit = Math.min(cw / iw, ch / ih);
+    var t = 0;
+    if (this.storyFrom && idx >= this.storyFrom) {
+      t = clamp((idx - this.storyFrom) / this.storyRamp, 0, 1); t = t * t * (3 - 2 * t);
+    }
+    var pad = Math.round(this.storyPad * this.dpr * t);
+    if (pad) sFit = Math.min(cw / iw, (ch - pad) / ih);
+    var s = this.fit === 'cover' ? sCover + (sFit - sCover) * t : sFit;
     var dw = Math.round(iw * s), dh = Math.round(ih * s);
     var ctx = this.ctx;
     ctx.clearRect(0, 0, cw, ch);
+    var dx = Math.round((cw - dw) / 2), dy = Math.round((ch - pad - dh) / 2) + pad;
+    if (t > 0 && (dy > 0 || dx > 0)) {
+      // paint the bars with the picture's own edge colours so they melt into it
+      var sm = this.sampler || (this.sampler = document.createElement('canvas').getContext('2d'));
+      sm.canvas.width = 1; sm.canvas.height = 2;
+      sm.drawImage(img, 0, 0, iw, ih / 8, 0, 0, 1, 1);
+      sm.drawImage(img, 0, ih * 7 / 8, iw, ih / 8, 0, 1, 1, 1);
+      var a = sm.getImageData(0, 0, 1, 2).data;
+      ctx.fillStyle = 'rgb(' + a[0] + ',' + a[1] + ',' + a[2] + ')'; ctx.fillRect(0, 0, cw, Math.max(dy, 0) + 1);
+      ctx.fillStyle = 'rgb(' + a[4] + ',' + a[5] + ',' + a[6] + ')'; ctx.fillRect(0, dy + dh - 1, cw, ch);
+      ctx.fillStyle = 'rgb(' + a[0] + ',' + a[1] + ',' + a[2] + ')';
+      ctx.fillRect(0, 0, Math.max(dx, 0) + 1, ch); ctx.fillRect(dx + dw - 1, 0, cw, ch);
+    }
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, Math.round((cw - dw) / 2), Math.round((ch - dh) / 2), dw, dh);
+    ctx.drawImage(img, dx, dy, dw, dh);
     this.lastImg = img;
     this.lastIdx = idx;
     this.root.dataset.frame = idx + 1;
