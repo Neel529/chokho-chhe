@@ -36,9 +36,6 @@ assets/video/
 *.mp4
 *.mov
 *.webm
-# Exception: the 2.8 MB story video that plays after the jar (approved 2026-12-07)
-!assets/story/
-!assets/story/ckc-story.mp4
 
 # Secrets / credentials — none exist today; safety net
 .env

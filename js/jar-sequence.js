@@ -77,6 +77,8 @@
     this.saveData = !!(navigator.connection && navigator.connection.saveData);
 
     this.frames = [];
+    this.pending = {};
+    this.failed = {};
     this.gen = 0;
     this.setKey = '';
     this.current = this.reduced ? this.stillIndex : 0;
@@ -157,7 +159,10 @@
     var gen = this.gen, self = this;
     this.frames = new Array(this.N);
     this.tries = {};
+    this.failed = {};
+    this.pending = {};
     var first = this.reduced ? this.stillIndex : Math.round(this.current);
+    this.parity = first % 2;
     // Anything already on the canvas stays put until a new-set frame is ready.
     this.load(first, 'high').then(function () {
       if (gen !== self.gen) return;
@@ -166,26 +171,31 @@
       if (self.reduced) return; // still mode: one frame is all we need
       self.whenIdle(function () {
         if (gen !== self.gen) return;
-        self.queue = self.order(first);
-        self.qpos = 0;
         self.inflight = 0;
         self.pump(gen);
       });
     });
   };
 
-  // Every other frame first (nearest the start/current first), then the gaps.
-  JarSequence.prototype.order = function (first) {
-    var N = this.N, a = [], b = [], i;
-    for (i = 0; i < N; i++) {
-      if (i === first) continue;
-      ((i % 2) === (first % 2) ? a : b).push(i);
+  // Next frame to download: every other frame first, then the gaps; within a
+  // pass, whatever is nearest the user's current position (ahead of travel
+  // counts as closer) goes first. If they scroll before everything has
+  // downloaded, the frames they are about to need are fetched first.
+  JarSequence.prototype.nextToLoad = function () {
+    var N = this.N, cur = Math.round(this.current), dir = this.dir, pass, i;
+    for (pass = 0; pass < 2; pass++) {
+      if (pass === 1 && this.saveData) return -1; // data-saver: skip the gap-filling pass
+      var best = -1, bestScore = 1e9;
+      for (i = 0; i < N; i++) {
+        if (this.frames[i] || this.pending[i] || this.failed[i]) continue;
+        if (((i % 2) === this.parity) !== (pass === 0)) continue;
+        var dist = (i - cur) * dir;
+        var score = dist >= 0 ? dist : -dist * 2;
+        if (score < bestScore) { bestScore = score; best = i; }
+      }
+      if (best >= 0) return best;
     }
-    var byDist = function (x, y) { return Math.abs(x - first) - Math.abs(y - first); };
-    a.sort(byDist);
-    if (this.saveData) return a; // data-saver: skip the gap-filling pass
-    b.sort(byDist);
-    return a.concat(b);
+    return -1;
   };
 
   JarSequence.prototype.whenIdle = function (fn) {
@@ -210,7 +220,8 @@
       };
       img.onerror = function () {
         // one retry, then give up on this frame (the nearest loaded one is shown)
-        if (gen !== self.gen || self.tries[i]) return resolve(null);
+        if (gen !== self.gen) return resolve(null);
+        if (self.tries[i]) { self.failed[i] = 1; return resolve(null); }
         self.tries[i] = 1;
         setTimeout(function () {
           if (gen !== self.gen) return resolve(null);
@@ -223,16 +234,20 @@
 
   JarSequence.prototype.pump = function (gen) {
     var self = this;
-    while (gen === this.gen && this.inflight < CONCURRENCY && this.qpos < this.queue.length) {
-      var i = this.queue[this.qpos++];
-      if (this.frames[i]) continue;
+    while (gen === this.gen && this.inflight < CONCURRENCY) {
+      var i = this.nextToLoad();
+      if (i < 0) break;
       this.inflight++;
-      this.load(i, 'low').then(function () {
-        if (gen !== self.gen) return;
-        self.inflight--;
-        self.pump(gen);
-        self.wake(); // a better frame may now be available for the current position
-      });
+      this.pending[i] = 1;
+      this.load(i, 'low').then((function (idx) {
+        return function () {
+          if (gen !== self.gen) return;
+          self.inflight--;
+          delete self.pending[idx];
+          self.pump(gen);
+          self.wake(); // a better frame may now be available for the current position
+        };
+      })(i));
     }
   };
 
