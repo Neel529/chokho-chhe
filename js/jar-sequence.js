@@ -312,15 +312,18 @@
     var dx = Math.round((cw - dw) / 2), dy = Math.round((ch - pad - dh) / 2) + pad;
     if (t > 0 && (dy > 0 || dx > 0)) {
       // paint the bars with the picture's own edge colours so they melt into it
-      var sm = this.sampler || (this.sampler = document.createElement('canvas').getContext('2d'));
+      var sm = this.sampler || (this.sampler = document.createElement('canvas').getContext('2d', { willReadFrequently: true }));
       sm.canvas.width = 1; sm.canvas.height = 2;
       sm.drawImage(img, 0, 0, iw, ih / 8, 0, 0, 1, 1);
       sm.drawImage(img, 0, ih * 7 / 8, iw, ih / 8, 0, 1, 1, 1);
       var a = sm.getImageData(0, 0, 1, 2).data;
+      if (a[3] < 250 || a[7] < 250) { dy = Math.max(dy, 0); a = null; }
+      if (a) {
       ctx.fillStyle = 'rgb(' + a[0] + ',' + a[1] + ',' + a[2] + ')'; ctx.fillRect(0, 0, cw, Math.max(dy, 0) + 1);
       ctx.fillStyle = 'rgb(' + a[4] + ',' + a[5] + ',' + a[6] + ')'; ctx.fillRect(0, dy + dh - 1, cw, ch);
       ctx.fillStyle = 'rgb(' + a[0] + ',' + a[1] + ',' + a[2] + ')';
       ctx.fillRect(0, 0, Math.max(dx, 0) + 1, ch); ctx.fillRect(dx + dw - 1, 0, cw, ch);
+      }
     }
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
