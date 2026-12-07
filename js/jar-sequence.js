@@ -63,6 +63,14 @@
     this.shiftStart = clamp(parseFloat(d.startShift) || 0, -30, 30);
     this.shiftEnd = clamp(parseFloat(d.shiftEnd) || 0.25, 0.02, 1);
     this.shiftNow = null;
+    // Optional per-frame scroll weights (in viewport heights), so holds can get a
+    // little scroll and fast motion a lot. Format: "1.04x240,0.5,1.25,..." where
+    // "WxN" = weight W repeated N times. Without it, scroll maps linearly to frames.
+    this.parseWeights(d.weights);
+    // Optional second folder for the frames from `splitFrom` on (e.g. an alternate story).
+    this.splitFrom = parseInt(d.splitFrom, 10) || 0;
+    this.splitBase = d.splitBase || '';
+    if (this.splitBase && this.splitBase.charAt(this.splitBase.length - 1) !== '/') this.splitBase += '/';
     // Extra pinned scroll (in viewport heights) AFTER the last frame, so the story
     // video can play while the stage stays on screen.
     this.tail = Math.max(0, parseFloat(d.tail) || 0);
@@ -77,6 +85,8 @@
     this.saveData = !!(navigator.connection && navigator.connection.saveData);
 
     this.frames = [];
+    this.pending = {};
+    this.failed = {};
     this.gen = 0;
     this.setKey = '';
     this.current = this.reduced ? this.stillIndex : 0;
@@ -146,7 +156,8 @@
 
   JarSequence.prototype.url = function (i) {
     var s = this.sets[this.setKey];
-    return s.base + s.prefix + pad(i + 1, 4) + '.' + this.ext;
+    var base = (this.splitFrom && this.splitBase && i >= this.splitFrom) ? this.splitBase : s.base;
+    return base + s.prefix + pad(i + 1, 4) + '.' + this.ext;
   };
 
   JarSequence.prototype.switchSet = function (initial) {
@@ -157,7 +168,10 @@
     var gen = this.gen, self = this;
     this.frames = new Array(this.N);
     this.tries = {};
+    this.failed = {};
+    this.pending = {};
     var first = this.reduced ? this.stillIndex : Math.round(this.current);
+    this.parity = first % 2;
     // Anything already on the canvas stays put until a new-set frame is ready.
     this.load(first, 'high').then(function () {
       if (gen !== self.gen) return;
@@ -166,26 +180,31 @@
       if (self.reduced) return; // still mode: one frame is all we need
       self.whenIdle(function () {
         if (gen !== self.gen) return;
-        self.queue = self.order(first);
-        self.qpos = 0;
         self.inflight = 0;
         self.pump(gen);
       });
     });
   };
 
-  // Every other frame first (nearest the start/current first), then the gaps.
-  JarSequence.prototype.order = function (first) {
-    var N = this.N, a = [], b = [], i;
-    for (i = 0; i < N; i++) {
-      if (i === first) continue;
-      ((i % 2) === (first % 2) ? a : b).push(i);
+  // Next frame to download: every other frame first, then the gaps; within a
+  // pass, whatever is nearest the user's current position (ahead of travel
+  // counts as closer) goes first. If they scroll before everything has
+  // downloaded, the frames they are about to need are fetched first.
+  JarSequence.prototype.nextToLoad = function () {
+    var N = this.N, cur = Math.round(this.current), dir = this.dir, pass, i;
+    for (pass = 0; pass < 2; pass++) {
+      if (pass === 1 && this.saveData) return -1; // data-saver: skip the gap-filling pass
+      var best = -1, bestScore = 1e9;
+      for (i = 0; i < N; i++) {
+        if (this.frames[i] || this.pending[i] || this.failed[i]) continue;
+        if (((i % 2) === this.parity) !== (pass === 0)) continue;
+        var dist = (i - cur) * dir;
+        var score = dist >= 0 ? dist : -dist * 2;
+        if (score < bestScore) { bestScore = score; best = i; }
+      }
+      if (best >= 0) return best;
     }
-    var byDist = function (x, y) { return Math.abs(x - first) - Math.abs(y - first); };
-    a.sort(byDist);
-    if (this.saveData) return a; // data-saver: skip the gap-filling pass
-    b.sort(byDist);
-    return a.concat(b);
+    return -1;
   };
 
   JarSequence.prototype.whenIdle = function (fn) {
@@ -210,7 +229,8 @@
       };
       img.onerror = function () {
         // one retry, then give up on this frame (the nearest loaded one is shown)
-        if (gen !== self.gen || self.tries[i]) return resolve(null);
+        if (gen !== self.gen) return resolve(null);
+        if (self.tries[i]) { self.failed[i] = 1; return resolve(null); }
         self.tries[i] = 1;
         setTimeout(function () {
           if (gen !== self.gen) return resolve(null);
@@ -223,16 +243,20 @@
 
   JarSequence.prototype.pump = function (gen) {
     var self = this;
-    while (gen === this.gen && this.inflight < CONCURRENCY && this.qpos < this.queue.length) {
-      var i = this.queue[this.qpos++];
-      if (this.frames[i]) continue;
+    while (gen === this.gen && this.inflight < CONCURRENCY) {
+      var i = this.nextToLoad();
+      if (i < 0) break;
       this.inflight++;
-      this.load(i, 'low').then(function () {
-        if (gen !== self.gen) return;
-        self.inflight--;
-        self.pump(gen);
-        self.wake(); // a better frame may now be available for the current position
-      });
+      this.pending[i] = 1;
+      this.load(i, 'low').then((function (idx) {
+        return function () {
+          if (gen !== self.gen) return;
+          self.inflight--;
+          delete self.pending[idx];
+          self.pump(gen);
+          self.wake(); // a better frame may now be available for the current position
+        };
+      })(i));
     }
   };
 
@@ -298,6 +322,33 @@
 
   /* ---------- loop ---------- */
 
+  JarSequence.prototype.parseWeights = function (str) {
+    this.weights = null;
+    if (!str) return;
+    var w = [], parts = str.split(',');
+    for (var i = 0; i < parts.length; i++) {
+      var t = parts[i].trim(); if (!t) continue;
+      var m = t.split('x'), val = parseFloat(m[0]), n = m.length > 1 ? parseInt(m[1], 10) : 1;
+      for (var k = 0; k < n; k++) w.push(val);
+    }
+    if (w.length !== this.N) { return; } // mismatch: fall back to linear scroll
+    var cum = [], sum = 0;
+    for (var j = 0; j < w.length; j++) { cum.push(sum); sum += w[j]; }
+    this.weights = w; this.cum = cum; this.totalW = sum;
+  };
+
+  // progress (0-1) -> frame position. With weights, frames that get little scroll
+  // glide smoothly; frames with a lot (holds) stay put for the whole stretch.
+  JarSequence.prototype.targetFor = function (p) {
+    var last = this.N - 1;
+    if (!this.weights) return p * last;
+    var u = p * this.totalW, lo = 0, hi = last;
+    while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (this.cum[mid] <= u) lo = mid; else hi = mid - 1; }
+    var w = this.weights[lo];
+    var frac = w <= 3 ? clamp((u - this.cum[lo]) / w, 0, 1) : 0;
+    return Math.min(last, lo + frac);
+  };
+
   JarSequence.prototype.progress = function () {
     var rect = this.root.getBoundingClientRect();
     var total = rect.height - this.stage.offsetHeight * (1 + this.tail / 100);
@@ -320,7 +371,7 @@
     var last = this.N - 1;
     var p, target;
     if (this.reduced) { p = 0; target = this.stillIndex; }
-    else { p = this.progress(); target = p * last; }
+    else { p = this.progress(); target = this.targetFor(p); }
 
     var diff = target - this.current;
     if (Math.abs(diff) < 0.005) {
