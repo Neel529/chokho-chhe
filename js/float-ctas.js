@@ -42,6 +42,14 @@ function initFloatCtas() {
   let pastHero = false;
   let footerInView = false;
   let shown = false;
+  // 2026-12-10: the jar's end buttons ("Shop now" + "How it's made") replace
+  // the pill once the jar has landed, and a chapter card sits where the
+  // pill would float during each hold — the pill steps aside for both.
+  let jarLanded = false;
+  let jarHold = false;
+  let endInView = false; // landed only matters while the end buttons are on screen
+  const endBtn = document.getElementById('madeEnd');
+  const endRow = endBtn && endBtn.closest('.ckc-jar__end');
 
   /* ---- sizes: circle = pill height; floating pill = hero pill ---- */
   let lastSize = '';
@@ -58,7 +66,7 @@ function initFloatCtas() {
   /* ---- show / hide: opacity + vertical slide only ---- */
   gsap.set(fab, { autoAlpha: 0, y: SLIDE });
   function sync() {
-    const want = pastHero && !footerInView;
+    const want = pastHero && !footerInView && !(jarLanded && endInView) && !jarHold;
     if (want === shown) return;
     shown = want;
     if (shown) updateTheme();
@@ -73,15 +81,21 @@ function initFloatCtas() {
     entries.forEach((entry) => {
       if (entry.target === hero) {
         pastHero = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
+      } else if (entry.target === endRow) {
+        endInView = entry.isIntersecting;
       } else if (entry.target === footer) {
         footerInView = entry.isIntersecting;
       }
     });
     sync();
   }, { threshold: 0 });
+  document.addEventListener('ckc:jar-landed', () => { jarLanded = true; sync(); });
+  document.addEventListener('ckc:jar-reverse', () => { jarLanded = false; sync(); });
+  document.addEventListener('ckc:jar-hold', (e) => { jarHold = !!(e.detail && e.detail.frame); sync(); });
   measure();
   if (hero) io.observe(hero);
   if (footer) io.observe(footer);
+  if (endRow) io.observe(endRow);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 
   /* ---- ground under the floating pill (focus-ring colour only) ---- */
@@ -120,8 +134,6 @@ function initFloatCtas() {
     drawer.classList.toggle('is-open', open);
     drawer.setAttribute('aria-hidden', String(!open));
     drawer.inert = !open; // closed drawer is unreachable by keyboard / screen readers
-    fab.setAttribute('aria-expanded', String(open));
-    dock.setAttribute('aria-expanded', String(open));
     document.body.style.overflow = open ? 'hidden' : '';
     if (open) {
       lastFocus = document.activeElement;
@@ -133,8 +145,9 @@ function initFloatCtas() {
     }
   }
 
-  fab.addEventListener('click', () => setOpen(true));
-  dock.addEventListener('click', () => setOpen(true));
+  // 2026-12-10: the pill, the hero circle and the jar's end button are now
+  // links to how-it-is-made.html, so nothing opens the drawer any more. The
+  // drawer code below is kept, dormant, until the drawer is removed for good.
   scrim.addEventListener('click', () => setOpen(false));
   closeBtn.addEventListener('click', () => setOpen(false));
 

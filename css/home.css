@@ -648,3 +648,146 @@ html:not(.is-local-dev) .desire__video-badge {
 @media (prefers-reduced-motion: reduce) {
   .hero__handoff { height: 100%; }
 }
+
+
+/* ============================================================
+   JAR — CHAPTER CARDS + END BUTTONS (2026-12-10, Nilesh)
+   Both live inside .ckc-jar__stage (index.html), on top of the canvas.
+
+   Chapter cards: js/jar-sequence.js sets data-hold="<frame>" on .ckc-jar
+   while the scroll sits in that frame's hold (data-holds). The matching
+   card fades in with a small rise (350ms ease-out) and fades back out
+   (250ms) as the hold ends.
+   Colours — Nilesh's brief vs the brand tokens used here:
+     card  #FAF6EC  -> --color-parchment (#FCF5EB) at 96%
+     title "deep green" -> --color-teal (#244242)
+     label/rule gold #96783C -> kept as given: there is NO gold brand
+       token, and Clay is reserved for CTAs. Provisional, flagged.
+
+   End buttons: shown when .ckc-jar has .is-complete (frame 470 reached,
+   same moment as ckc:jar-landed) and always in still/reduced mode.
+   Vertical position follows the frame itself: the canvas covers the
+   stage, so a point at y/1920 of the frame sits at
+   50% + (y/1920 - 0.5) * drawn-height, drawn-height = max(100svh,
+   100vw * 1920/1080). 0.215 = just under the jar's floor shadow
+   (~y 1335 in frame 470). Clamped so it never drops off screen.
+   ============================================================ */
+.ckc-chapter {
+  position: absolute;
+  z-index: 3;
+  left: 20px;
+  right: 20px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  padding: 22px 24px 24px;
+  border-radius: 24px;
+  background: rgb(252 245 235 / 0.96); /* --color-parchment at 96% */
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06);
+  color: var(--color-ink);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 0.25s ease-in,
+    transform 0.25s ease-in,
+    visibility 0s linear 0.25s;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .ckc-chapter { left: 50%; right: auto; width: 440px; margin-left: -220px; bottom: 40px; }
+}
+.ckc-jar[data-hold="240"] .ckc-chapter[data-chapter="240"],
+.ckc-jar[data-hold="276"] .ckc-chapter[data-chapter="276"],
+.ckc-jar[data-hold="312"] .ckc-chapter[data-chapter="312"],
+.ckc-jar[data-hold="348"] .ckc-chapter[data-chapter="348"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+.ckc-chapter__label {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #96783C; /* gold from the brief — no brand token, see note above */
+}
+.ckc-chapter__label::after {
+  content: '';
+  display: block;
+  width: 28px;
+  height: 1px;
+  margin-top: 10px;
+  background: #96783C;
+}
+.ckc-chapter__title {
+  margin: 14px 0 0;
+  font-family: var(--font-subheading);
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1.1;
+  color: var(--color-teal);
+}
+.ckc-chapter__sep { font-family: var(--font-body); } /* Elizeth .otf lacks some punctuation */
+.ckc-chapter__body {
+  margin: 8px 0 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--color-ink);
+}
+
+.ckc-jar__end {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: min(calc(50% + 0.215 * max(100svh, 177.78vw)), calc(100% - 120px));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 20px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 0.3s ease-in,
+    transform 0.3s ease-in,
+    visibility 0s linear 0.3s;
+}
+.ckc-jar.is-complete .ckc-jar__end,
+.ckc-jar.is-still .ckc-jar__end {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+/* Outlined variant of the site button: same pill and size, Clay outline +
+   Clay label, no keycap base. */
+.ckc-jar__end-made .btn__face {
+  background: transparent;
+  color: var(--color-clay);
+  box-shadow: inset 0 0 0 1.5px var(--color-clay);
+}
+.ckc-jar__end-made.btn:not(:disabled):hover .btn__face,
+.ckc-jar__end-made.btn:not(:disabled):active .btn__face {
+  background: rgb(129 70 36 / 0.08);
+  box-shadow: inset 0 0 0 1.5px var(--color-clay);
+}
+.ckc-jar__end .btn:focus-visible { outline: 2px solid var(--color-clay); outline-offset: 4px; border-radius: 999px; }
+
+/* Reduced motion: the jar is a still of frame 470 with the end buttons,
+   so the hero's own CTA row (circle + Shop now) would repeat them. */
+@media (prefers-reduced-motion: reduce) {
+  .hero--jar .hero__actions { display: none; }
+  .ckc-chapter { display: none; }
+}

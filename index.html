@@ -188,11 +188,12 @@
      The kadhai circle lives in the hero CTA row (#madeDock, below) and
      scrolls away with the hero. Once the hero has gone, this separate
      fixed pill fades in at bottom right with a small upward slide;
-     scrolling back reverses it. Both open the drawer below, which holds
-     a placeholder block only. Behaviour: js/float-ctas.js. Styles:
+     scrolling back reverses it. Both (and the jar's end button) link to
+     how-it-is-made.html (2026-12-10); the drawer below is no longer opened
+     by anything and holds a placeholder block only. Behaviour: js/float-ctas.js. Styles:
      css/float-ctas.css. Icon: candidate A from icon-candidates.html.
      ============================================================ -->
-<button type="button" class="btn made-fab" id="madeFab" aria-label="How it’s made" aria-haspopup="dialog" aria-controls="madeDrawer" aria-expanded="false">
+<a href="how-it-is-made.html" class="btn made-fab" id="madeFab" aria-label="How it’s made">
   <span class="btn__face">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -207,7 +208,7 @@
     </svg>
     <span class="made-fab__label" aria-hidden="true">How it’s made</span>
   </span>
-</button>
+</a>
 
 <aside class="made-drawer" id="madeDrawer" aria-hidden="true" inert>
   <div class="made-drawer__scrim" id="madeScrim"></div>
@@ -242,22 +243,20 @@
       role="img"
       aria-label="ChoKho Chhe Amlaprash jar turning to reveal its label"
       data-ckc-jar
-      data-frame-count="750"
+      data-frame-count="470"
       data-ext="webp"
       data-base="assets/jar/"
       data-portrait-prefix="ckc-jar-m-f"
       data-landscape-prefix=""
       data-fit="cover"
-      data-still="1"
+      data-still="470"
       data-idle="true"
       data-glide="9"
       data-start-shift="6"
-      data-story-fit-from="231"
-      data-story-fit-ramp="18"
-      data-story-fit-pad="64"
-      data-weights="1.0417x240,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,2.2,3.3,3.3,3.3,2.0,2.8,1.6,8.0,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,2.2,2.2,1.1,2.2,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,2.2,2.2,2.2,2.2,2.2,3.3,3.3,2.2,2.2,2.2,2.2,2.2,2.2,3.3,3.3,2.2,2.2,2.2,2.2,2.2,2.2,3.3,3.3,2.2,2.2,2.2,2.2,2.2,2.2,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,2.2,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,2.8,2.2,2.2,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,8.8,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,3.6,2.2,2.2,1.1,1.1,1.1,1.1,1.1,1.1,1.1,2.2,2.2,2.2,2.2,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,2.2,3.3,1.1,3.3,3.3,1.1,2.0,3.3,2.0,1.6,2.2,3.3,1.6,3.3,2.2,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,2.2,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,3.3,2.2,2.2,2.2,1.1,1.1,1.1,1.1,2.2,2.2,2.2,2.2,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,2.2,2.2,3.3,2.0"
-      data-shift-end="0.067"
-      style="--ckc-jar-scroll-m: 928; --ckc-jar-scroll-d: 928; --ckc-jar-bg: #ffffff; --ckc-jar-shift: 6%;"
+      data-weights="0.957x239,60,0.957x35,60,0.957x35,60,0.957x35,60,0.957x122"
+      data-holds="240,276,312,348"
+      data-shift-end="0.09"
+      style="--ckc-jar-scroll-m: 686; --ckc-jar-scroll-d: 686; --ckc-jar-bg: #ffffff; --ckc-jar-shift: 6%;"
     >
       <div class="ckc-jar__stage">
         <img
@@ -271,6 +270,43 @@
           decoding="async"
         >
         <canvas class="ckc-jar__canvas" aria-hidden="true"></canvas>
+        <!-- CHAPTER CARDS (2026-12-10, Nilesh — copy verbatim from his brief).
+             HTML overlays, never baked into the frames. Each card is shown
+             while the jar holds on its frame: js/jar-sequence.js sets
+             data-hold="<frame>" on .ckc-jar, css/home.css matches it to
+             data-chapter. Edit the text here freely. -->
+        <div class="ckc-chapter" data-chapter="240">
+          <p class="ckc-chapter__label">Chapter 01</p>
+          <p class="ckc-chapter__title">1986 <span class="ckc-chapter__sep">&middot;</span> Bikaner</p>
+          <p class="ckc-chapter__body">A 15-year-old helps an old Vaidya crush herbs and cook amla.</p>
+        </div>
+        <div class="ckc-chapter" data-chapter="276">
+          <p class="ckc-chapter__label">Chapter 02</p>
+          <p class="ckc-chapter__title">Six years</p>
+          <p class="ckc-chapter__body">Of helping and learning the recipe by assisting in making it.</p>
+        </div>
+        <div class="ckc-chapter" data-chapter="312">
+          <p class="ckc-chapter__label">Chapter 03</p>
+          <p class="ckc-chapter__title">Forty years</p>
+          <p class="ckc-chapter__body">Of making it only for his family.</p>
+        </div>
+        <div class="ckc-chapter" data-chapter="348">
+          <p class="ckc-chapter__label">Chapter 04</p>
+          <p class="ckc-chapter__title">Today</p>
+          <p class="ckc-chapter__body">The same recipe, the same way, now in your hands.</p>
+        </div>
+        <!-- END BUTTONS (2026-12-10). Fade + rise in beneath the landed jar
+             (frame 470) when .ckc-jar gets .is-complete (same moment as the
+             ckc:jar-landed event); always shown in reduced-motion mode.
+             "How it's made" links to how-it-is-made.html. -->
+        <div class="ckc-jar__end">
+          <a href="shop.html" class="btn ckc-jar__end-shop">
+            <span class="btn__face">Shop now</span>
+          </a>
+          <a href="how-it-is-made.html" class="btn ckc-jar__end-made" id="madeEnd">
+            <span class="btn__face">How it&rsquo;s made</span>
+          </a>
+        </div>
         <div class="hero__content">
           <!-- Finalized section-one copy (Nilesh, 2026-09-08), replacing the
                prior "three facts + rebuttal" version outright, not layering
@@ -284,7 +320,7 @@
             <p class="hero__translit">(real things are simple)</p>
           </div>
           <div class="hero__actions">
-            <button type="button" class="btn hero__made" id="madeDock" aria-label="How it’s made" aria-haspopup="dialog" aria-controls="madeDrawer" aria-expanded="false">
+            <a href="how-it-is-made.html" class="btn hero__made" id="madeDock" aria-label="How it’s made">
               <span class="btn__face">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                   <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -298,7 +334,7 @@
                   </g>
                 </svg>
               </span>
-            </button>
+            </a>
             <a href="shop.html" class="btn hero__cta">
               <span class="btn__face">Shop now</span>
             </a>

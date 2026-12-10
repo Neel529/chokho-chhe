@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Amlaprash is made</title>
+<meta name="claude:search" content="A short scrolling story page showing how Amlaprash is made, from fresh amla and herbs to the finished jar. Hand-inked illustrations draw themselves as the reader scrolls, on a lime-green paper background. Similar to an illustrated brand process or how-it's-made page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, calm, friendly — a family telling you how they cook.
+   IDEA: a cook's sketchbook; each page draws itself as you turn to it.
+   PICTURE: R.K. Laxman-style ink drawings with hands at work, one per moment.
+   COLOUR and TYPE: lime paper + deep ink, nothing else; Bitter for headings, Lora for prose.
+   LAYOUT: one centred column, text over a large drawing, joined by a hand-drawn vine. */
+:root{color-scheme:light;--bg:#c9d66f;--ink:#1f3329;--ink2:#2e4a3c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lora,Georgia,serif;overflow-x:clip;
+background-image:radial-gradient(ellipse at 15% 10%,#d6e07e 0,transparent 45%),radial-gradient(ellipse at 85% 45%,#bccb62 0,transparent 40%),radial-gradient(ellipse at 20% 80%,#d4df7c 0,transparent 45%);background-attachment:fixed}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .09 0 0 0 0 .03 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2{font-family:Bitter,Georgia,serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+.art svg{display:block;width:100%;height:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+<style>
+.hero{min-height:100svh;display:grid;align-content:center;justify-items:center;text-align:center;padding:56px max(5vw,16px) 24px}
+.hero h1{font-size:clamp(44px,8vw,84px)}
+.hero p{font-size:clamp(18px,2.4vw,22px);color:var(--ink2);max-width:30ch;margin:14px auto 0;font-style:italic}
+.hero .art{width:min(560px,86vw);margin-top:clamp(16px,3vh,36px)}
+.cue{margin-top:8px;display:grid;justify-items:center;gap:4px;font:500 15px Bitter,serif;color:var(--ink2)}
+.cue svg{width:28px;height:28px;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+</style>
+<header class="hero">
+  <h1>How Amlaprash<br>is made</h1>
+  <p>Slowly, by hand, the way the recipe was first taught to us.</p>
+  <div class="art" id="art-hero"></div>
+  <div class="cue">Scroll<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></div>
+</header>
+
+<style>
+.ch{display:grid;justify-items:center;text-align:center;padding:clamp(20px,4vh,48px) max(5vw,16px)}
+.ch h2{font-size:clamp(34px,5.4vw,52px)}
+.ch p{max-width:36ch;margin:14px auto 0;font-size:clamp(17px,2vw,19px);color:var(--ink)}
+.ch .art{width:min(720px,94vw);margin-top:clamp(12px,2vh,28px)}
+.ch em{font-style:italic;color:var(--ink2)}
+.vine{width:90px;height:117px;margin:0 auto}
+.vine svg{width:100%;height:100%}
+</style>
+<div class="vine"></div>
+<section class="ch">
+  <h2>Fresh amla.<br>Thirty-plus herbs.</h2>
+  <p>It begins with whole amla and real jadi-buty, sorted and cleaned by hand.</p>
+  <div class="art" id="art-source"></div>
+</section>
+<div class="vine"></div>
+<section class="ch">
+  <h2>The herbs go in first.</h2>
+  <p>We simmer the jadi-buty into a <em>quath</em> until it has given everything it has. Then we boil the amla in that quath, so the herbs are in it from the very start.</p>
+  <div class="art" id="art-quath"></div>
+</section>
+<div class="vine"></div>
+<section class="ch">
+  <h2>Six hours in desi ghee.</h2>
+  <p>The amla is de-seeded, mashed and slow-cooked in a kadhai with desi ghee. Stirred, watched, never rushed.</p>
+  <div class="art" id="art-cook"></div>
+</section>
+<div class="vine"></div>
+<section class="ch">
+  <h2>Brought together by hand.</h2>
+  <p>The leftover quath is sweetened into syrup and folded into the pulp. Once it cools, a final mix of dried herbs, the <em>prakshep</em>, goes in.</p>
+  <div class="art" id="art-blend"></div>
+</section>
+<div class="vine"></div>
+
+<style>
+.end{display:grid;justify-items:center;text-align:center;padding:clamp(20px,4vh,48px) max(5vw,16px) 72px}
+.end h2{font-size:clamp(44px,7vw,72px);font-style:italic;font-family:Lora,Georgia,serif;font-weight:500}
+.end p{max-width:34ch;margin:16px auto 0;font-size:clamp(17px,2vw,19px)}
+.end .art{width:min(640px,94vw);margin-top:clamp(12px,2vh,28px)}
+footer{text-align:center;padding:0 16px 40px;font:500 14px Bitter,serif;color:var(--ink2)}
+</style>
+<section class="end">
+  <div class="art" id="art-end"></div>
+  <h2>Made the slow way.</h2>
+  <p>A family recipe, first learned from a Vaidya, still made the same way in every batch.</p>
+</section>
+<footer>Amlaprash · made in Jaipur</footer>
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<script>
+{
+const NS = 'http://www.w3.org/2000/svg';
+const INK = '#15170f', TXT = '#1f3329', TXT2 = '#2e4a3c', BG = '#c9d66f';
+const gen = rough.generator();
+let SEED = 11, CUR = null;
+const draws = [], pops = [];
+function el(tag, attrs = {}, parent = null) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = p => 1 - Math.pow(1 - p, 3);
+const easeIO = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+function addPaths(parent, drawable, s, d) {
+  for (const p of gen.toPaths(drawable)) {
+    const e = el('path', {
+      d: p.d, fill: p.fill || 'none', stroke: p.stroke || 'none',
+      'stroke-width': p.strokeWidth, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+    }, parent);
+    if (p.stroke && p.stroke !== 'none') {
+      e.setAttribute('pathLength', '1');
+      e.setAttribute('stroke-dasharray', '1 1.02');
+      draws.push({ e, s, d, c: CUR });
+    } else pops.push({ e, s, d: Math.min(d, 0.3), c: CUR , c: CUR });
+  }
+}
+let MUL = 1;
+const O = (o = {}) => { const r = Object.assign({ roughness: 0.85, bowing: 0.7, stroke: INK, strokeWidth: 4.2, seed: SEED++ }, o); r.strokeWidth *= MUL; if (r.fillWeight) r.fillWeight *= MUL; return r; };
+function line(p, d, s, dur, o) { addPaths(p, gen.path(d, O(o)), s, dur); }
+function circ(p, x, y, dia, s, dur, o) { addPaths(p, gen.circle(x, y, dia, O(o)), s, dur); }
+function ell(p, x, y, w, h, s, dur, o) { addPaths(p, gen.ellipse(x, y, w, h, O(o)), s, dur); }
+function shade(p, d, s, dur, ang = -45, gap = 10, o = {}) {
+  addPaths(p, gen.path(d, O(Object.assign({ stroke: 'none', fill: INK, fillStyle: 'hachure', hachureAngle: ang, hachureGap: gap, fillWeight: 1.7, roughness: 1.1 }, o))), s, dur);
+}
+function solid(p, d, s, color = BG) { const e = el('path', { d, fill: color }, p); pops.push({ e, s, d: 0.15 , c: CUR }); return e; }
+function grp(p, tr = '') { return el('g', { transform: tr }, p); }
+
+// ---------- text ----------
+function header(sc, text, sub, y = 250) {
+  const g = el('g', {}, sc.g);
+  const lines = text.split('\n');
+  lines.forEach((ln, i) => {
+    const t = el('text', { x: 540, y: y + i * 104, 'text-anchor': 'middle', 'font-family': 'Bitter', 'font-weight': 700, 'font-size': 104, fill: TXT, 'letter-spacing': '-1' }, g);
+    t.textContent = ln;
+  });
+  let sg = null;
+  if (sub) {
+    sg = el('text', { x: 540, y: y + (lines.length - 1) * 104 + 78, 'text-anchor': 'middle', 'font-family': 'Lora', 'font-style': 'italic', 'font-size': 46, fill: TXT2 }, sc.g);
+    sg.textContent = sub;
+  }
+  sc.upd.push(t => {
+    const lt = t - sc.t0;
+    const p = backOut(clamp(lt / 0.75));
+    g.setAttribute('transform', `rotate(${(1 - p) * -9} 540 ${y}) translate(0 ${(1 - p) * 40})`);
+    g.setAttribute('opacity', clamp(lt / 0.35));
+    if (sg) { const q = ease(clamp((lt - 0.45) / 0.5)); sg.setAttribute('opacity', q); sg.setAttribute('transform', `translate(0 ${(1 - q) * 16})`); }
+  });
+}
+function caption(sc, text, a, b, opts = {}) {
+  const size = opts.size || 54, y = opts.y || 1640;
+  const g = el('g', {}, sc.g);
+  text.split('\n').forEach((ln, i) => {
+    const t = el('text', { x: 540, y: y + i * size * 1.3, 'text-anchor': 'middle', 'font-family': opts.font || 'Bitter', 'font-weight': opts.weight || 500, 'font-style': opts.italic ? 'italic' : 'normal', 'font-size': size, fill: TXT }, g);
+    t.textContent = ln;
+  });
+  sc.upd.push(t => {
+    const pin = ease(clamp((t - a) / 0.45)), pout = b == null ? 1 : 1 - clamp((t - (b - 0.3)) / 0.3);
+    g.setAttribute('opacity', Math.min(pin, pout));
+    g.setAttribute('transform', `translate(0 ${(1 - pin) * 22})`);
+  });
+}
+function label(p, x, y, text, s, size = 46) {
+  const t = el('text', { x, y, 'text-anchor': 'middle', 'font-family': 'Bitter', 'font-weight': 600, 'font-size': size, fill: TXT }, p);
+  t.textContent = text; pops.push({ e: t, s, d: 0.4 , c: CUR }); return t;
+}
+
+// ---------- objects ----------
+function amla(p, cx, cy, r, s) {
+  solid(p, `M${cx - r},${cy} a${r},${r} 0 1,0 ${2 * r},0 a${r},${r} 0 1,0 ${-2 * r},0`, s);
+  circ(p, cx, cy, 2 * r, s, 0.45);
+  line(p, `M${cx},${cy - r * .92} Q${cx - r * .62},${cy} ${cx},${cy + r * .92}`, s + .2, .3, { strokeWidth: 2.2 });
+  line(p, `M${cx},${cy - r * .92} Q${cx + r * .62},${cy} ${cx},${cy + r * .92}`, s + .25, .3, { strokeWidth: 2.2 });
+  line(p, `M${cx},${cy - r * .95} l${r * .08},${-r * .22}`, s + .3, .15, { strokeWidth: 3 });
+  line(p, `M${cx - r * .62},${cy - r * .3} q${r * .1},${-r * .3} ${r * .35},${-r * .42}`, s + .3, .2, { strokeWidth: 2 });
+  shade(p, `M${cx + r * .15},${cy + r * .97} A${r},${r} 0 0,0 ${cx + r * .97},${cy + r * .1} Q${cx + r * .62},${cy + r * .62} ${cx + r * .15},${cy + r * .97}Z`, s + .35, .3, -40, 7);
+}
+function sprig(p, x, y, len, ang, s, leaves = 6) {
+  const g = grp(p, `translate(${x} ${y}) rotate(${ang})`);
+  line(g, `M0,0 Q${len / 2},${-len * .09} ${len},0`, s, .4, { strokeWidth: 2.8 });
+  for (let i = 1; i <= leaves; i++) {
+    const lx = i * len / (leaves + 1), side = i % 2 ? 1 : -1, L = len * .26, Wd = L * .38;
+    const lg = grp(g, `translate(${lx} ${-len * .09 * Math.sin(Math.PI * lx / len)}) rotate(${side * -48})`);
+    line(lg, `M0,0 Q${L / 2},${-Wd} ${L},0 Q${L / 2},${Wd} 0,0 M2,0 L${L * .85},0`, s + .1 + i * .06, .3, { strokeWidth: 2.4 });
+  }
+  line(g, `M${len},0 q${len * .12},${-len * .06} ${len * .2},${-len * .02} q${-len * .06},${len * .1} ${-len * .2},${len * .02}`, s + .5, .2, { strokeWidth: 2.4 });
+  return g;
+}
+function leaf(p, x, y, L, ang, s) {
+  const g = grp(p, `translate(${x} ${y}) rotate(${ang})`);
+  const Wd = L * .4;
+  solid(g, `M0,0 Q${L / 2},${-Wd} ${L},0 Q${L / 2},${Wd} 0,0Z`, s);
+  line(g, `M0,0 Q${L / 2},${-Wd} ${L},0 Q${L / 2},${Wd} 0,0 M-6,0 L${L * .85},0`, s, .3, { strokeWidth: 2.4 });
+  return g;
+}
+const SLEEVE_FILL = 'M150,-64 L520,-80 L520,80 L150,64Z';
+function sleeve(g, s) {
+  solid(g, SLEEVE_FILL, s);
+  line(g, 'M150,-62 L520,-78', s, .35); line(g, 'M150,62 L520,78', s, .35);
+  line(g, 'M166,-63 Q176,0 166,63', s + .1, .25, { strokeWidth: 2.8 });
+  line(g, 'M250,-44 Q272,-10 258,24 M330,34 Q356,50 382,44', s + .2, .3, { strokeWidth: 2.2 });
+  shade(g, 'M170,26 L520,38 L520,78 L168,62Z', s + .3, .3, -60, 9);
+}
+function hand(p, pose, s) {
+  const g = grp(p);
+  sleeve(g, s);
+  const o = { roughness: .55, bowing: .4, strokeWidth: 3.1 };
+  if (pose === 'grip') {
+    solid(g, 'M152,-50 C110,-60 70,-62 40,-52 C20,-64 -5,-64 -18,-54 C-28,-44 -26,-26 -26,-14 C-28,4 -26,16 -24,26 C-24,34 -22,44 -20,52 C-14,62 -10,70 -6,72 C2,78 12,76 22,72 C60,72 110,64 152,54Z', s);
+    line(g, 'M152,-50 C110,-60 70,-62 40,-52 C20,-64 -5,-64 -18,-54 C-27,-45 -20,-35 -6,-35 C10,-37 25,-35 40,-30', s + .15, .35, o);
+    line(g, 'M34,-31 C-4,-33 -26,-27 -26,-14 C-26,-3 -8,-2 10,-4 C-12,-4 -27,5 -25,17 C-23,27 -6,27 10,25 C-10,25 -22,33 -20,43 C-18,53 -4,53 12,51 C-2,53 -12,61 -8,69 C-4,77 10,75 22,71 C60,71 110,63 152,53', s + .3, .4, o);
+    line(g, 'M14,-18 q5,3 9,-1 M14,10 q5,3 9,-1 M16,37 q5,3 9,-1 M60,-46 q30,-6 60,-2', s + .55, .2, { strokeWidth: 2 });
+    shade(g, 'M30,52 C70,50 110,48 150,40 L152,53 C110,63 60,71 22,71Z', s + .6, .2, -30, 7);
+  } else if (pose === 'pinch') {
+    solid(g, 'M152,-48 C110,-58 70,-55 45,-42 C25,-30 8,-14 0,-4 C-4,2 0,6 6,6 C22,12 36,18 50,22 C56,34 40,52 50,64 C70,70 110,62 152,50Z', s);
+    line(g, 'M152,-48 C110,-58 70,-55 45,-42 C25,-30 8,-14 0,-4 C-4,2 0,6 6,6', s + .15, .35, o);
+    line(g, 'M6,6 C22,6 36,2 54,-6 M6,6 C22,12 36,18 50,22 C40,30 38,40 48,45 C40,52 42,60 52,63 C72,68 110,62 152,50', s + .3, .4, o);
+    line(g, 'M2,-1 q-4,4 2,6 M60,-44 q30,-8 62,-2', s + .55, .2, { strokeWidth: 2 });
+    shade(g, 'M52,40 C80,44 120,42 150,36 L152,50 C110,62 72,68 52,63Z', s + .6, .2, -30, 7);
+  } else if (pose === 'hold') {
+    solid(g, 'M152,-52 C120,-58 90,-62 70,-64 C50,-70 30,-74 20,-64 C12,-56 24,-48 40,-46 L-20,-46 C-40,-46 -40,-22 -32,-22 C-44,-20 -44,0 -30,0 C-40,2 -40,22 -26,22 C-30,26 -26,42 -10,42 L70,42 C100,46 130,50 152,50Z', s);
+    line(g, 'M152,-52 C120,-58 90,-62 70,-64 C50,-70 30,-74 20,-64 C12,-56 24,-48 40,-46', s + .15, .3, o);
+    line(g, 'M95,-46 L-20,-46 C-38,-46 -38,-22 -20,-22 L95,-22 M95,-22 L-30,-22 C-46,-22 -46,0 -30,0 L95,0 M95,0 L-26,0 C-42,0 -42,22 -26,22 L95,22 M95,22 L-10,22 C-26,22 -26,42 -10,42 L70,42 C100,46 130,50 152,50', s + .3, .5, o);
+    line(g, 'M-28,-40 q-4,6 0,12 M-38,-16 q-4,6 0,12 M-34,6 q-4,6 0,12 M-18,28 q-4,6 0,10', s + .6, .2, { strokeWidth: 1.8 });
+    shade(g, 'M60,24 L150,30 L152,50 C130,50 100,46 70,42Z', s + .7, .2, -30, 7);
+  }
+  return g;
+}
+function jar(p, cx, cy, sc, s) {
+  const g = grp(p, `translate(${cx} ${cy}) scale(${sc})`);
+  const body = 'M-130,-140 C-175,-130 -175,-100 -175,-60 L-175,170 C-175,215 -150,225 -110,225 L110,225 C150,225 175,215 175,170 L175,-60 C175,-100 175,-130 130,-140Z';
+  solid(g, body, s);
+  line(g, body, s, .6);
+  shade(g, 'M-150,-110 L150,-110 L158,-60 L158,190 C150,208 130,212 110,212 L-110,212 C-140,212 -158,200 -158,170 L-158,-60Z', s + .5, .6, -50, 11);
+  shade(g, 'M90,-110 L158,-110 L158,190 C150,208 130,212 110,212 L90,212Z', s + .7, .4, 40, 9);
+  solid(g, 'M-150,-40 L150,-40 L150,135 L-150,135Z', s + .9);
+  line(g, 'M-150,-40 L150,-40 L150,135 L-150,135Z', s + .9, .4, { strokeWidth: 2.8 });
+  const lid = 'M-150,-215 Q-150,-232 -133,-232 L133,-232 Q150,-232 150,-215 L150,-176 Q150,-160 133,-160 L-133,-160 Q-150,-160 -150,-176Z';
+  solid(g, lid, s + .1);
+  line(g, lid, s + .1, .4);
+  let r = ''; for (let x = -120; x <= 120; x += 24) r += `M${x},-226 L${x},-166 `;
+  line(g, r, s + .4, .4, { strokeWidth: 2 });
+  line(g, 'M-128,-160 L-128,-142 M128,-160 L128,-142', s + .3, .2);
+  line(g, 'M-158,-70 L-158,150 M-146,-80 L-146,-55', s + .8, .3, { stroke: '#e3ebae', strokeWidth: 4 });
+  leaf(g, -36, 6, 72, -18, s + 1.1);
+  const t1 = el('text', { x: 0, y: 72, 'text-anchor': 'middle', 'font-family': 'Bitter', 'font-weight': 700, 'font-size': 46, fill: INK }, g);
+  t1.textContent = 'Amlaprash'; pops.push({ e: t1, s: s + 1.15, d: .4 , c: CUR });
+  const t2 = el('text', { x: 0, y: 112, 'text-anchor': 'middle', 'font-family': 'Lora', 'font-style': 'italic', 'font-size': 24, fill: INK }, g);
+  t2.textContent = 'slow-cooked in desi ghee'; pops.push({ e: t2, s: s + 1.25, d: .4 , c: CUR });
+  return g;
+}
+function basket(p, cx, cy, w, h, s) {
+  const body = `M${cx - w / 2},${cy} L${cx - w * .38},${cy + h} Q${cx},${cy + h + 22} ${cx + w * .38},${cy + h} L${cx + w / 2},${cy}Z`;
+  solid(p, body, s);
+  line(p, body, s, .5);
+  addPaths(p, gen.path(body, O({ stroke: 'none', fill: INK, fillStyle: 'cross-hatch', hachureGap: 22, fillWeight: 1.6, roughness: 1.2 })), s + .4, .6);
+  ell(p, cx, cy, w, 46, s + .2, .4);
+  ell(p, cx, cy + 4, w - 22, 30, s + .3, .4, { strokeWidth: 2.2 });
+}
+function pot(p, cx, cy, w, h, s, water = true) {
+  const top = cy - h / 2;
+  const body = `M${cx - w * .33},${top} C${cx - w * .62},${top + h * .18} ${cx - w * .58},${cy + h * .5} ${cx},${cy + h / 2} C${cx + w * .58},${cy + h * .5} ${cx + w * .62},${top + h * .18} ${cx + w * .33},${top}Z`;
+  solid(p, body, s);
+  line(p, body, s, .55);
+  shade(p, `M${cx + w * .18},${cy + h * .47} C${cx + w * .5},${cy + h * .35} ${cx + w * .56},${top + h * .3} ${cx + w * .36},${top + h * .05} C${cx + w * .46},${top + h * .35} ${cx + w * .4},${cy + h * .3} ${cx + w * .18},${cy + h * .47}Z`, s + .4, .4, -40, 8);
+  line(p, `M${cx - w * .5},${top + h * .32} Q${cx},${top + h * .4} ${cx + w * .5},${top + h * .32}`, s + .3, .4, { strokeWidth: 2.2 });
+  ell(p, cx, top, w * .72, 52, s + .2, .4);
+  ell(p, cx, top + 2, w * .6, 34, s + .3, .3, { strokeWidth: 2.2 });
+  if (water) line(p, `M${cx - w * .22},${top + 6} q${w * .05},-8 ${w * .1},0 t${w * .1},0 t${w * .1},0 t${w * .1},0`, s + .5, .3, { strokeWidth: 2 });
+}
+function kadhai(p, cx, cy, w, s, fill = true) {
+  const bowl = `M${cx - w / 2},${cy} C${cx - w * .44},${cy + w * .32} ${cx + w * .44},${cy + w * .32} ${cx + w / 2},${cy}`;
+  solid(p, bowl + 'Z', s);
+  line(p, bowl, s, .5);
+  shade(p, `M${cx - w * .3},${cy + w * .2} C${cx},${cy + w * .27} ${cx + w * .3},${cy + w * .2} ${cx + w * .44},${cy + w * .06} C${cx + w * .4},${cy + w * .2} ${cx + w * .1},${cy + w * .3} ${cx - w * .3},${cy + w * .2}Z`, s + .4, .4, -30, 8);
+  line(p, `M${cx - w / 2 + 4},${cy + 8} C${cx - w / 2 - 50},${cy - 14} ${cx - w / 2 - 54},${cy + 42} ${cx - w / 2 + 14},${cy + 34}`, s + .3, .3);
+  line(p, `M${cx + w / 2 - 4},${cy + 8} C${cx + w / 2 + 50},${cy - 14} ${cx + w / 2 + 54},${cy + 42} ${cx + w / 2 - 14},${cy + 34}`, s + .3, .3);
+  ell(p, cx, cy, w, w * .2, s + .15, .45);
+  if (fill) {
+    ell(p, cx, cy + 6, w * .86, w * .13, s + .4, .4, { strokeWidth: 2.2 });
+    let rnd = mulberry(SEED++);
+    for (let i = 0; i < 70; i++) {
+      const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd());
+      const x = cx + Math.cos(a) * rr * w * .4, y = cy + 6 + Math.sin(a) * rr * w * .055;
+      const d = el('circle', { cx: x, cy: y, r: 1.6 + rnd() * 2.2, fill: INK }, p);
+      pops.push({ e: d, s: s + .5 + rnd() * .5, d: .2 , c: CUR });
+    }
+  }
+}
+function stove(p, sc, cx, cy, w, s) {
+  const base = `M${cx - w / 2},${cy} L${cx - w / 2 + 10},${cy + 150} L${cx + w / 2 - 10},${cy + 150} L${cx + w / 2},${cy}Z`;
+  solid(p, base, s);
+  line(p, base, s, .5);
+  line(p, `M${cx - w / 2 + 4},${cy + 50} L${cx + w / 2 - 4},${cy + 50} M${cx - w / 2 + 7},${cy + 100} L${cx + w / 2 - 7},${cy + 100} M${cx - w * .3},${cy} l0,50 M${cx + w * .25},${cy} l0,50 M${cx - w * .42},${cy + 50} l0,50 M${cx + w * .4},${cy + 50} l0,50 M${cx - w * .3},${cy + 100} l0,50 M${cx + w * .3},${cy + 100} l0,50`, s + .3, .5, { strokeWidth: 2 });
+  const arch = `M${cx - 70},${cy + 150} L${cx - 70},${cy + 80} Q${cx},${cy + 30} ${cx + 70},${cy + 80} L${cx + 70},${cy + 150}Z`;
+  solid(p, arch, s + .3, '#2a2c1d');
+  line(p, arch, s + .3, .3);
+  const fl = el('g', {}, p);
+  const flames = [0, 1, 2].map(i => el('path', { fill: BG, stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' }, fl));
+  pops.push({ e: fl, s: s + .5, d: .3 , c: CUR });
+  sc.upd.push(t => flames.forEach((f, i) => {
+    const x = cx - 34 + i * 34, b = cy + 148, hh = 62 + Math.sin(t * 9 + i * 2) * 12 + (i === 1 ? 14 : 0), sw = Math.sin(t * 7 + i) * 7;
+    f.setAttribute('d', `M${x - 16},${b} C${x - 20},${b - hh * .5} ${x + sw - 6},${b - hh * .7} ${x + sw},${b - hh} C${x + sw + 8},${b - hh * .6} ${x + 22},${b - hh * .4} ${x + 16},${b}Z`);
+  }));
+}
+function steam(sc, p, x, y, n, h, s, fade = null) {
+  const g = el('g', {}, p);
+  const ps = [];
+  for (let i = 0; i < n; i++) ps.push(el('path', { fill: 'none', stroke: INK, 'stroke-width': 3, 'stroke-linecap': 'round' }, g));
+  sc.upd.push(t => {
+    let o = clamp((t - s) / .6);
+    if (fade) o *= 1 - clamp((t - fade[0]) / (fade[1] - fade[0]));
+    g.setAttribute('opacity', o);
+    ps.forEach((e, i) => {
+      const ph = ((t * .5 + i / n) % 1), x0 = x + (i - (n - 1) / 2) * 46;
+      let d = '';
+      for (let k = 0; k <= 14; k++) {
+        const u = k / 14, yy = y - ph * 40 - u * h, xx = x0 + Math.sin(u * 5 + t * 2.4 + i * 1.7) * 16 * (0.4 + u);
+        d += (k ? 'L' : 'M') + xx.toFixed(1) + ',' + yy.toFixed(1);
+      }
+      e.setAttribute('d', d);
+      e.setAttribute('stroke-dasharray', `${h * .55} 2000`);
+      e.setAttribute('stroke-dashoffset', -(ph * h * .5));
+      e.setAttribute('opacity', Math.sin(ph * Math.PI));
+    });
+  });
+}
+function lota(p, s) {
+  const g = grp(p);
+  const body = 'M-38,-34 L-30,-58 L-52,-80 L52,-80 L30,-58 L38,-34 C80,-22 92,30 70,70 C50,104 -50,104 -70,70 C-92,30 -80,-22 -38,-34Z';
+  solid(g, body, s); line(g, body, s, .5);
+  ell(g, 0, -80, 104, 20, s + .2, .3);
+  line(g, 'M-78,20 Q0,40 78,20', s + .3, .3, { strokeWidth: 2.2 });
+  shade(g, 'M30,90 C70,70 86,30 64,-10 C90,30 80,80 30,90Z', s + .4, .3, -40, 7);
+  return g;
+}
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function particles(sc, p, n, fn, r = 3.2) {
+  const cs = []; for (let i = 0; i < n; i++) cs.push(el('circle', { r, fill: INK }, p));
+  sc.upd.push(t => cs.forEach((c, i) => { const v = fn(t, i, n); if (!v) { c.setAttribute('opacity', 0); return; } c.setAttribute('cx', v[0]); c.setAttribute('cy', v[1]); c.setAttribute('opacity', v[2] == null ? 1 : v[2]); }));
+}
+function ribbon(sc, p, x0, y0, x1, y1, s, e, wd = 18) {
+  const a = el('path', { fill: BG, stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' }, p);
+  sc.upd.push(t => {
+    const grow = clamp((t - s) / .5), shrink = e ? clamp((t - e) / .5) : 0;
+    if (grow <= 0 || shrink >= 1) { a.setAttribute('opacity', 0); return; }
+    a.setAttribute('opacity', 1);
+    const N = 16, L = [], R = [];
+    for (let k = 0; k <= N; k++) {
+      const u = shrink + (grow - shrink) * k / N;
+      const x = x0 + (x1 - x0) * (u * u * .3 + u * .7) + Math.sin(u * 9 - t * 8) * 3 * u, y = y0 + (y1 - y0) * u;
+      const w = wd * (1 - u * .45);
+      L.push([x - w / 2, y]); R.push([x + w / 2, y]);
+    }
+    a.setAttribute('d', 'M' + L.map(q => q.join(',')).join('L') + 'L' + R.reverse().map(q => q.join(',')).join('L') + 'Z');
+  });
+}
+function vine(p, pts, s, d) {
+  line(p, pts, s, d, { strokeWidth: 4, roughness: .6 });
+}
+
+
+// ---------- chapter setup ----------
+function tag(p, x, y, text, s, ang = -6) {
+  const g = grp(p, `translate(${x} ${y}) rotate(${ang})`);
+  const w = text.length * 22 + 40;
+  line(g, `M${-w / 2 + 14},-34 L0,-80`, s, .2, { strokeWidth: 2 });
+  const d = `M${-w / 2},-30 L${w / 2},-30 L${w / 2},30 L${-w / 2},30Z`;
+  solid(g, d, s, '#e2eaa6'); line(g, d, s, .3, { strokeWidth: 3 });
+  circ(g, -w / 2 + 14, -16, 10, s + .1, .1, { strokeWidth: 2 });
+  const t = el('text', { x: 6, y: 12, 'text-anchor': 'middle', 'font-family': 'Bitter', 'font-weight': 700, 'font-size': 32, fill: INK, 'letter-spacing': '1' }, g);
+  t.textContent = text; pops.push({ e: t, s: s + .2, d: .3, c: CUR });
+  return g;
+}
+
+const chapters = [];
+function chapter(id, viewBox) {
+  const host = document.getElementById(id);
+  const svg = el('svg', { viewBox, preserveAspectRatio: 'xMidYMid meet', role: 'img' }, host);
+  const art = el('g', { filter: 'url(#ink)' }, svg);
+  const sc = { id, host, svg, art, upd: [], t0: 0, start: null, t: 0 };
+  chapters.push(sc); CUR = sc;
+  return sc;
+}
+// shared ink filter (wobbly hand line)
+{
+  const d = el('svg', { width: 0, height: 0, style: 'position:absolute' }, document.body);
+  d.innerHTML = '<filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>';
+}
+
+// Hero — the jar
+{
+  const sc = chapter('art-hero', '90 740 900 720'), g = sc.art;
+  jar(g, 540, 1010, 1.1, .1);
+  amla(g, 250, 1330, 54, .9); amla(g, 345, 1362, 44, 1.0); amla(g, 820, 1340, 54, 1.05);
+  sprig(g, 150, 1300, 190, -70, 1.1); sprig(g, 935, 1300, 190, -112, 1.2);
+  line(g, 'M120,1400 L960,1400', .1, .7, { strokeWidth: 3 });
+  [[260, 800], [830, 790], [880, 1080], [200, 1080]].forEach(([x, y], i) => line(g, `M${x},${y - 24} L${x},${y - 8} M${x},${y + 8} L${x},${y + 24} M${x - 24},${y} L${x - 8},${y} M${x + 8},${y} L${x + 24},${y}`, 1.6 + i * .15, .3, { strokeWidth: 3 }));
+}
+
+// 1 — Sourcing: amla + herbs
+{
+  const sc = chapter('art-source', '40 760 1000 720'), g = sc.art, t0 = .1;
+  line(g, 'M70,1440 L1010,1440', t0, .7, { strokeWidth: 3 });
+  [[230, 1158, 50], [325, 1146, 54], [420, 1160, 50], [275, 1108, 46], [372, 1106, 48], [190, 1182, 38]].forEach(([x, y, r], i) => amla(g, x, y, r, t0 + .4 + i * .08));
+  basket(g, 310, 1190, 380, 220, t0);
+  const bg = grp(g, 'translate(720 1180)');
+  [-28, -14, 0, 14, 26].forEach((a, i) => sprig(bg, 0, 200, 340, -90 + a, t0 + .3 + i * .1, 6));
+  line(bg, 'M-40,120 Q0,140 40,120 M-40,140 Q0,160 40,140 M30,130 q30,20 10,50', t0 + 1, .3, { strokeWidth: 3.4 });
+  const kat = 'M840,1430 C850,1480 990,1480 1000,1430Z';
+  solid(g, kat, t0 + .5); line(g, kat, t0 + .5, .3); ell(g, 920, 1430, 160, 30, t0 + .55, .3);
+  leaf(g, 870, 1410, 60, -30, t0 + .8); leaf(g, 920, 1414, 60, -60, t0 + .85);
+  const hg = grp(g); const h = hand(hg, 'pinch', t0 + .5); const fr = grp(hg); amla(fr, -26, 4, 34, t0 + .6); hg.insertBefore(fr, h);
+  sc.upd.push(t => { const u = easeIO(clamp((t - 1.0) / 1.8)); hg.setAttribute('transform', `translate(${520 - 30 * u} ${880 + u * 120}) rotate(${-40 + u * 10}) scale(1.05)`); });
+}
+
+// 2 — The herbs go in first
+{
+  const sc = chapter('art-quath', '110 600 860 860'), g = sc.art, t0 = .1;
+  stove(g, sc, 540, 1250, 470, t0);
+  pot(g, 540, 1090, 480, 330, t0 + .3);
+  [[450, 0], [540, 1], [630, 2]].forEach(([x, i]) => { const a = grp(g); amla(a, 0, 0, 40, t0 + .8 + i * .1); sc.upd.push(t => a.setAttribute('transform', `translate(${x} ${905 + Math.sin(t * 3 + i * 2) * 6})`)); });
+  tag(g, 820, 1080, 'QUATH', t0 + .7, 8);
+  steam(sc, g, 540, 880, 3, 200, t0 + 1);
+  [[330, -20, 0], [410, 25, .5], [365, 70, 1.0]].forEach(([x, rot, dl], i) => {
+    const lg = grp(g); leaf(lg, -40, 0, 80, 0, 0);
+    sc.upd.push(t => { const u = ((t - 1.2 - dl) / 2.2) % 1; if (t < 1.2 + dl) { lg.setAttribute('opacity', 0); return; } lg.setAttribute('transform', `translate(${x + Math.sin(u * 6 + i) * 30 + u * 90} ${660 + u * 250}) rotate(${rot + u * 160})`); lg.setAttribute('opacity', Math.sin(u * Math.PI)); });
+  });
+}
+
+// 3 — Six hours in desi ghee
+{
+  const sc = chapter('art-cook', '40 620 1000 820'), g = sc.art, s = .1;
+  stove(g, sc, 540, 1290, 480, s);
+  kadhai(g, 540, 1170, 600, s + .2);
+  steam(sc, g, 540, 1080, 3, 200, s + .9);
+  const lg = grp(g);
+  line(lg, 'M0,-380 L0,40', s + .4, .4, { strokeWidth: 5 }); ell(lg, -10, 52, 70, 34, s + .5, .2);
+  const hh = grp(lg, 'translate(0 -300)'); hand(hh, 'grip', s + .45);
+  sc.upd.push(t => { const a = t * 2.4; lg.setAttribute('transform', `translate(${620 + Math.cos(a) * 90} ${1130 + Math.sin(a) * 14}) rotate(${Math.cos(a) * 6})`); });
+  const cg = grp(g, 'translate(220 770)');
+  solid(cg, 'M-95,0 a95,95 0 1,0 190,0 a95,95 0 1,0 -190,0', s + .5);
+  circ(cg, 0, 0, 190, s + .5, .4); line(cg, 'M0,-80 l0,14 M80,0 l-14,0 M0,80 l0,-14 M-80,0 l14,0', s + .8, .2, { strokeWidth: 3 });
+  const hm = el('path', { stroke: INK, 'stroke-width': 7, 'stroke-linecap': 'round', fill: 'none' }, cg), hn = el('path', { stroke: INK, 'stroke-width': 4.5, 'stroke-linecap': 'round', fill: 'none' }, cg);
+  const ct = el('text', { x: 0, y: 156, 'text-anchor': 'middle', 'font-family': 'Bitter, serif', 'font-weight': 700, 'font-size': 50, fill: INK }, cg);
+  sc.upd.push(t => {
+    const hrs = clamp((t - 1.1) / 2.6) * 6, o = clamp((t - .9) / .3);
+    hn.setAttribute('d', `M0,0 L${Math.sin(hrs * 2 * Math.PI) * 68},${-Math.cos(hrs * 2 * Math.PI) * 68}`);
+    hm.setAttribute('d', `M0,0 L${Math.sin(hrs / 12 * 2 * Math.PI) * 44},${-Math.cos(hrs / 12 * 2 * Math.PI) * 44}`);
+    [hm, hn, ct].forEach(e => e.setAttribute('opacity', o));
+    ct.textContent = Math.floor(hrs + .001) + ' hrs';
+  });
+}
+
+// 4 — Brought together
+{
+  const sc = chapter('art-blend', '40 500 1000 960'), g = sc.art, t0 = .1;
+  stove(g, sc, 540, 1300, 480, t0);
+  kadhai(g, 540, 1180, 620, t0 + .2);
+  tag(g, 200, 1300, 'PULP', t0 + .5, -8);
+  const pg = grp(g, 'translate(800 760) rotate(-52)'); pot(pg, 0, 0, 260, 190, t0 + .4, false);
+  tag(g, 820, 590, 'SWEET QUATH', t0 + .6, 6);
+  ribbon(sc, g, 690, 780, 600, 1170, 1.0, 3.4, 22);
+  const sw = el('path', { fill: 'none', stroke: INK, 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
+  sc.upd.push(t => {
+    const u = clamp((t - 1.4) / 2.2); if (u <= 0) { sw.setAttribute('opacity', 0); return; }
+    sw.setAttribute('opacity', 1); let d = ''; const rot = t * 2;
+    for (let k = 0; k <= 80 * u; k++) { const a = k / 80 * 2.4 * Math.PI * 2 + rot, r = 15 + k / 80 * 220; d += (k ? 'L' : 'M') + (540 + Math.cos(a) * r).toFixed(1) + ',' + (1186 + Math.sin(a) * r * .16).toFixed(1); }
+    sw.setAttribute('d', d);
+  });
+  const lg = grp(g);
+  line(lg, 'M0,-380 L0,40', t0 + .4, .4, { strokeWidth: 5 }); ell(lg, -10, 52, 70, 34, t0 + .5, .2);
+  const hh = grp(lg, 'translate(0 -300) scale(-1 1)'); hand(hh, 'grip', t0 + .45);
+  sc.upd.push(t => { const a = t * 2.4; lg.setAttribute('transform', `translate(${420 + Math.cos(a) * 70} ${1140 + Math.sin(a) * 12}) rotate(${Math.cos(a) * -6})`); });
+}
+
+// 5 — Made the slow way
+{
+  const sc = chapter('art-end', '0 700 1080 680'), g = sc.art, t0 = .1;
+  const lift = grp(g);
+  jar(lift, 540, 1010, 1.1, t0);
+  const hr = grp(lift, 'translate(715 1200) scale(1.05)'); hand(hr, 'hold', t0 + .6);
+  const hl = grp(lift, 'translate(365 1200) scale(-1.05 1.05)'); hand(hl, 'hold', t0 + .7);
+  sc.upd.push(t => { const u = easeIO(clamp((t - 1.2) / 1.6)); lift.setAttribute('transform', `translate(0 ${-u * 24})`); });
+}
+
+// connectors between chapters: a hand-drawn vine that draws itself
+document.querySelectorAll('.vine').forEach((host, i) => {
+  const svg = el('svg', { viewBox: '0 0 200 260', preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true' }, host);
+  const art = el('g', { filter: 'url(#ink)' }, svg);
+  const sc = { id: 'v' + i, host, svg, art, upd: [], start: null, t: 0, vine: true }; chapters.push(sc); CUR = sc;
+  const flip = i % 2 ? -1 : 1;
+  line(art, `M100,0 C${100 + 50 * flip},60 ${100 - 50 * flip},120 100,170 C${100 + 30 * flip},210 100,240 100,260`, .05, .9, { strokeWidth: 3.6, roughness: .6 });
+  leaf(art, 100 + 20 * flip, 70, 46, flip > 0 ? -20 : -160, .5);
+  leaf(art, 100 - 22 * flip, 160, 42, flip > 0 ? -160 : -20, .7);
+});
+
+// ---------- runtime ----------
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const sc = chapters.find(c => c.host === e.target);
+  if (!sc) return;
+  sc.visible = e.isIntersecting;
+  if (e.isIntersecting && sc.start == null) sc.start = performance.now();
+}), { threshold: 0.3 });
+chapters.forEach(c => io.observe(c.host));
+function frame(now) {
+  for (const sc of chapters) {
+    if (sc.start == null) { if (!sc.init) { sc.init = true; window.__apply(sc, reduce ? 99 : 0); } continue; }
+    if (!sc.visible && sc.done) continue;
+    const t = reduce ? 99 : (now - sc.start) / 1000;
+    window.__apply(sc, t);
+    if (t > 4) sc.done = true;
+  }
+  requestAnimationFrame(frame);
+}
+function apply(sc, t) {
+  for (const d of draws) if (d.c === sc) { const p = ease(clamp((t - d.s) / d.d)); d.e.setAttribute('stroke-dashoffset', 1 - p); d.e.style.visibility = p <= 0 ? 'hidden' : 'visible'; }
+  for (const d of pops) if (d.c === sc) d.e.setAttribute('opacity', clamp((t - d.s) / d.d));
+  sc.upd.forEach(f => f(t));
+}
+// index per chapter for speed
+for (const sc of chapters) { sc.myDraws = draws.filter(d => d.c === sc); sc.myPops = pops.filter(d => d.c === sc); }
+apply.fast = true;
+window.__apply = (sc, t) => { for (const d of sc.myDraws) { const p = ease(clamp((t - d.s) / d.d)); d.e.setAttribute('stroke-dashoffset', 1 - p); d.e.style.visibility = p <= 0 ? 'hidden' : 'visible'; } for (const d of sc.myPops) d.e.setAttribute('opacity', clamp((t - d.s) / d.d)); sc.upd.forEach(f => f(t)); };
+requestAnimationFrame(frame);
+
+}
+</script>
+</body></html>

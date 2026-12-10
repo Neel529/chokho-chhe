@@ -24,6 +24,9 @@
   - Set swap by orientation: portrait set vs landscape set. If no landscape
     set is configured the portrait set is used everywhere.
 
+  Edited 2026-12-10 (only additions): data-holds -> data-hold + ckc:jar-hold,
+  and ckc:jar-landed fired alongside ckc:jar-complete.
+
   Hooks for the later story video: the root gets class `is-complete` while
   progress is at the last frame, and fires `ckc:jar-complete` /
   `ckc:jar-reverse` events; `--ckc-jar-p` (0–1) is set on the root.
@@ -72,6 +75,13 @@
     // little scroll and fast motion a lot. Format: "1.04x240,0.5,1.25,..." where
     // "WxN" = weight W repeated N times. Without it, scroll maps linearly to frames.
     this.parseWeights(d.weights);
+    // Optional hold frames (1-based, e.g. "240,276,312"): while scroll sits inside
+    // one of these frames' hold and the jar has reached it, the root gets
+    // data-hold="<frame>" and fires `ckc:jar-hold` (detail.frame, 0 = none).
+    // Used by the chapter cards (index.html / css/home.css). 2026-12-10.
+    this.holds = (d.holds || '').split(',').map(function (x) { return parseInt(x, 10) - 1; })
+      .filter(function (x) { return x >= 0; });
+    this.holdNow = 0;
     // Optional second folder for the frames from `splitFrom` on (e.g. an alternate story).
     this.splitFrom = parseInt(d.splitFrom, 10) || 0;
     this.splitBase = d.splitBase || '';
@@ -432,12 +442,29 @@
       this.swaying = false;
     }
 
+    // which hold (if any) is active: scroll inside its stretch + jar arrived
+    if (this.holds.length && this.weights) {
+      var hold = 0, u = p * this.totalW;
+      for (var h = 0; h < this.holds.length; h++) {
+        var k = this.holds[h];
+        if (k < this.N && u >= this.cum[k] && u < this.cum[k] + this.weights[k] &&
+            Math.abs(this.current - k) < 1) { hold = k + 1; break; }
+      }
+      if (hold !== this.holdNow) {
+        this.holdNow = hold;
+        if (hold) this.root.dataset.hold = hold; else delete this.root.dataset.hold;
+        this.root.dispatchEvent(new CustomEvent('ckc:jar-hold', { bubbles: true, detail: { frame: hold } }));
+      }
+    }
+
     // hysteresis: reaching the end needs the last frame; leaving needs a real scroll back
     var done = !this.reduced && (this.complete ? p >= 0.96 : (p >= 0.999 && Math.abs(target - this.current) < 0.5));
     if (done !== this.complete) {
       this.complete = done;
       this.root.classList.toggle('is-complete', done);
       this.root.dispatchEvent(new CustomEvent(done ? 'ckc:jar-complete' : 'ckc:jar-reverse', { bubbles: true }));
+      // 2026-12-10: same moment, the name the end buttons / site listen for
+      if (done) this.root.dispatchEvent(new CustomEvent('ckc:jar-landed', { bubbles: true }));
     }
 
     if (diff !== 0 || amp > 0.001) {
